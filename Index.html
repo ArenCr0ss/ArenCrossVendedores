@@ -936,27 +936,27 @@
             </div>
             <div class="kpi-box info" style="grid-column: span 2;">
               <small>Regla de retiro SPEI</small>
-              <strong>Eliges el monto a retirar a partir de $500</strong>
+              <strong>Eliges el monto a retirar a partir de $400</strong>
             </div>
           </div>
 
-          <!-- BARRA Y BOTÓN DE RETIRO SPEI ($500+ MXN MONTO A ELEGIR) -->
+          <!-- BARRA Y BOTÓN DE RETIRO SPEI ($400+ MXN MONTO A ELEGIR) -->
           <div class="barra-meta-wrap">
             <div class="barra-meta-head">
-              <span>Progreso hacia mínimo SPEI ($500.00 MXN)</span>
-              <strong id="textoProgresoSpei">$0.00 / $500.00 MXN</strong>
+              <span>Progreso hacia mínimo SPEI ($400.00 MXN)</span>
+              <strong id="textoProgresoSpei">$0.00 / $400.00 MXN</strong>
             </div>
             <div class="barra-track">
               <div class="barra-fill" id="barraFillSpei"></div>
             </div>
 
             <div id="bloquePreviewSpei" class="spei-preview oculto">
-              <strong>Saldo listo para retirar (eliges el monto desde $500.00 MXN):</strong>
+              <strong>Saldo listo para retirar (eliges el monto desde $400.00 MXN):</strong>
               <p id="textoPreviewSpei" style="margin-top: 0.25rem;"></p>
             </div>
 
             <button type="button" class="btn" id="btnRetiroSpei" style="width: 100%; margin-top: 0.75rem;" onclick="abrirModalRetiroSpei()">
-              Retirar SPEI ($500.00 MXN mínimo)
+              Retirar SPEI ($400.00 MXN mínimo)
             </button>
             <p id="msgSpei" style="font-size: 0.8rem; margin-top: 0.4rem;"></p>
           </div>
@@ -1027,10 +1027,10 @@
               <strong>2. Comisión del 10%:</strong> Recibes el 10% sobre tus ventas confirmadas. En ventas a parcialidades, tu 10% se libera progresivamente conforme se confirman y liquidan los abonos.
             </li>
             <li>
-              <strong>3. Vendedoras Locales (1–5) y Nacionales (6–15):</strong> En vendedoras Locales (1–5) el 10% entra directo al confirmar la venta para acumular su barra de $500; en Nacionales (6–15) se valida con botón <strong>✓ OK</strong> (7 toques + contraseña <strong>2015</strong>) para liberar el 10% de comisión.
+              <strong>3. Vendedoras Locales (1–5) y Nacionales (6–15):</strong> En vendedoras Locales (1–5) el 10% entra directo al confirmar la venta para acumular su barra de $400; en Nacionales (6–15) se valida con botón <strong>✓ OK</strong> (7 toques + contraseña <strong>2015</strong>) para liberar el 10% de comisión.
             </li>
             <li>
-              <strong>4. Retiro SPEI (mínimo $500 MXN, monto a elegir sin límite):</strong> Al acumular $500.00 MXN o más de tu 10% disponible, puedes elegir exactamente qué monto retirar (desde $500.00 MXN hasta el total de tu saldo disponible) ingresando nombre completo del titular, cuenta SPEI o tarjeta de débito y número de teléfono. Se envía el aviso a WhatsApp (+1 575 654 8307), se guarda el registro en tu historial y se descuenta el monto retirado de tu saldo disponible.
+              <strong>4. Retiro SPEI (mínimo $400 MXN, monto a elegir sin límite):</strong> Al acumular $400.00 MXN o más de tu 10% disponible, puedes elegir exactamente qué monto retirar (desde $400.00 MXN hasta el total de tu saldo disponible) ingresando nombre completo del titular, cuenta SPEI o tarjeta de débito y número de teléfono. Se envía el aviso a WhatsApp (+1 575 654 8307), se guarda el registro en tu historial y se descuenta el monto retirado de tu saldo disponible.
             </li>
             <li>
               <strong>5. Devoluciones y bloqueo de 12 horas:</strong> Toda devolución física requiere evidencia obligatoria (foto frente, foto atrás y video) y aprobación previa por WhatsApp (+1 575 654 8307). Al marcar devolución se anula el 10% de comisión y la talla se bloquea en Revisión 12h hasta confirmar su reingreso.
@@ -1198,7 +1198,7 @@
     </div>
   </div>
 
-  <!-- MODAL DE RETIRO SPEI (MÍNIMO $500 MXN, MONTO A ELEGIR SIN LÍMITE MÁXIMO) -->
+  <!-- MODAL DE RETIRO SPEI (MÍNIMO $400 MXN, MONTO A ELEGIR SIN LÍMITE MÁXIMO) -->
   <div class="modal-backdrop modal-center" id="modalRetiroBackdrop" onclick="cerrarModalRetiroFondo(event)">
     <div class="modal-box">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
@@ -1207,9 +1207,9 @@
       </div>
       <p id="retiroMontoResumen" style="font-size: 0.84rem; color: var(--accent); font-weight: 700; margin-bottom: 0.5rem;"></p>
 
-      <label class="field-label" for="retiroMontoElegido" style="margin-top: 0.3rem;">Monto a retirar (Mínimo $500.00 MXN)</label>
+      <label class="field-label" for="retiroMontoElegido" style="margin-top: 0.3rem;">Monto a retirar (Mínimo $400.00 MXN)</label>
       <div style="display: flex; gap: 0.45rem;">
-        <input class="input-std" type="number" step="0.01" min="500" id="retiroMontoElegido" placeholder="Ej. 500.00" />
+        <input class="input-std" type="number" step="0.01" min="400" id="retiroMontoElegido" placeholder="Ej. 400.00" />
         <button type="button" class="btn btn-sec" style="white-space: nowrap; font-size: 0.76rem;" onclick="seleccionarMontoTotalSpei()">Retirar todo</button>
       </div>
 
@@ -1332,6 +1332,7 @@
     const DOCE_HORAS_MS = 12 * 60 * 60 * 1000;
     const ADMIN_WHATSAPP = "15756548307";
     const CLAVE_BOTON_OK = "2015";
+    const RETIRO_MINIMO_SPEI = 400;
 
     const CREDENCIALES_FIJAS = [
       { id: "usuario1", num: 1, codigo: "AREN-7492", tipo: "LOCAL", clave: "Aren9421", nombreDefault: "Vendedora 1" },
@@ -2059,7 +2060,7 @@
     };
 
     // =====================================================================
-    // CÁLCULO DE MÉTRICAS Y ACTUALIZACIÓN DE BARRA DE PROGRESO $500 SPEI
+    // CÁLCULO DE MÉTRICAS Y ACTUALIZACIÓN DE BARRA DE PROGRESO $400 SPEI
     // =====================================================================
     function calcularMetricasUsuario(user) {
       const mesActual = user.mesActivo || obtenerClaveMes();
@@ -2122,7 +2123,7 @@
       if (kpiDisponible) kpiDisponible.textContent = `$${m.saldoDisponible.toFixed(2)} MXN`;
       if (kpiPendiente) kpiPendiente.textContent = `$${m.comisionPendienteAbonos.toFixed(2)} MXN`;
 
-      const pct = Math.min(100, Math.max(0, (m.saldoDisponible / 500) * 100));
+      const pct = Math.min(100, Math.max(0, (m.saldoDisponible / RETIRO_MINIMO_SPEI) * 100));
       const textoProg = document.getElementById("textoProgresoSpei");
       const barraFill = document.getElementById("barraFillSpei");
       const previewBox = document.getElementById("bloquePreviewSpei");
@@ -2131,22 +2132,22 @@
 
       if (textoProg) {
         textoProg.textContent =
-          m.saldoDisponible >= 500
-            ? `$${m.saldoDisponible.toFixed(2)} MXN (Mínimo $500.00 cubierto · Eliges monto)`
-            : `$${m.saldoDisponible.toFixed(2)} / $500.00 MXN`;
+          m.saldoDisponible >= RETIRO_MINIMO_SPEI
+            ? `$${m.saldoDisponible.toFixed(2)} MXN (Mínimo $${RETIRO_MINIMO_SPEI}.00 cubierto · Eliges monto)`
+            : `$${m.saldoDisponible.toFixed(2)} / $${RETIRO_MINIMO_SPEI}.00 MXN`;
       }
       if (barraFill) {
         barraFill.style.width = `${pct}%`;
       }
 
       if (previewBox && previewTxt && btnSpei) {
-        if (m.saldoDisponible >= 500) {
+        if (m.saldoDisponible >= RETIRO_MINIMO_SPEI) {
           previewBox.classList.remove("oculto");
-          previewTxt.textContent = `Tienes $${m.saldoDisponible.toFixed(2)} MXN disponibles. Toca el botón de abajo para elegir el monto a retirar (desde $500.00 MXN hasta tu total disponible), llenar tus datos de pago y enviarlo a WhatsApp (+1 575 654 8307).`;
+          previewTxt.textContent = `Tienes $${m.saldoDisponible.toFixed(2)} MXN disponibles. Toca el botón de abajo para elegir el monto a retirar (desde $${RETIRO_MINIMO_SPEI}.00 MXN hasta tu total disponible), llenar tus datos de pago y enviarlo a WhatsApp (+1 575 654 8307).`;
           btnSpei.textContent = `Retirar SPEI ($${m.saldoDisponible.toFixed(2)} MXN disponibles)`;
         } else {
           previewBox.classList.add("oculto");
-          btnSpei.textContent = `Retirar SPEI ($500.00 MXN mínimo · Faltan $${(500 - m.saldoDisponible).toFixed(2)})`;
+          btnSpei.textContent = `Retirar SPEI ($${RETIRO_MINIMO_SPEI}.00 MXN mínimo · Faltan $${(RETIRO_MINIMO_SPEI - m.saldoDisponible).toFixed(2)})`;
         }
       }
 
@@ -2223,7 +2224,7 @@
     };
 
     // =====================================================================
-    // RETIRO SPEI ($500+ MXN · MONTO A ELEGIR SIN LÍMITE MÁXIMO)
+    // RETIRO SPEI ($400+ MXN · MONTO A ELEGIR SIN LÍMITE MÁXIMO)
     // =====================================================================
     window.abrirModalRetiroSpei = function () {
       const user = state.usuarios[state.usuarioActivoId];
@@ -2231,15 +2232,16 @@
       if (!user) return;
 
       const m = calcularMetricasUsuario(user);
-      if (m.saldoDisponible < 500) {
+      if (m.saldoDisponible < RETIRO_MINIMO_SPEI) {
         msg.style.color = "#fca5a5";
-        msg.textContent = `Aún no alcanzas los $500.00 MXN disponibles. Confirma tus ventas en "2. Cobro" o completa tus ventas; tienes $${m.saldoDisponible.toFixed(2)} MXN disponibles.`;
+        msg.textContent = `Aún no alcanzas los $${RETIRO_MINIMO_SPEI}.00 MXN disponibles. Confirma tus ventas en "2. Cobro" o completa tus ventas; tienes $${m.saldoDisponible.toFixed(2)} MXN disponibles.`;
         return;
       }
 
       msg.textContent = "";
-      document.getElementById("retiroMontoResumen").textContent = `Saldo disponible para retirar: $${m.saldoDisponible.toFixed(2)} MXN (Mínimo $500.00 MXN)`;
+      document.getElementById("retiroMontoResumen").textContent = `Saldo disponible para retirar: $${m.saldoDisponible.toFixed(2)} MXN (Mínimo $${RETIRO_MINIMO_SPEI}.00 MXN)`;
       const inputMonto = document.getElementById("retiroMontoElegido");
+      inputMonto.min = String(RETIRO_MINIMO_SPEI);
       inputMonto.max = m.saldoDisponible.toFixed(2);
       inputMonto.value = m.saldoDisponible.toFixed(2);
       document.getElementById("retiroNombreTitular").value = "";
@@ -2273,14 +2275,14 @@
       if (!user) return;
 
       const m = calcularMetricasUsuario(user);
-      if (m.saldoDisponible < 500) {
-        err.textContent = "El monto mínimo para retirar por SPEI es de $500.00 MXN.";
+      if (m.saldoDisponible < RETIRO_MINIMO_SPEI) {
+        err.textContent = `El monto mínimo para retirar por SPEI es de $${RETIRO_MINIMO_SPEI}.00 MXN.`;
         return;
       }
 
       const montoElegido = Number(Number(document.getElementById("retiroMontoElegido").value || 0).toFixed(2));
-      if (isNaN(montoElegido) || montoElegido < 500) {
-        err.textContent = "El monto mínimo a retirar es de $500.00 MXN.";
+      if (isNaN(montoElegido) || montoElegido < RETIRO_MINIMO_SPEI) {
+        err.textContent = `El monto mínimo a retirar es de $${RETIRO_MINIMO_SPEI}.00 MXN.`;
         return;
       }
       if (montoElegido > m.saldoDisponible) {
