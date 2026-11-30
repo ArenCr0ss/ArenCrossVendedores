@@ -1556,6 +1556,7 @@
             if (state.usuarioActivoId) {
               renderCatalogo();
               renderModuloDevoluciones();
+              actualizarBarraYMetricasSpei(state.usuarios[state.usuarioActivoId]);
             }
           },
           () => {}
@@ -1606,6 +1607,7 @@
           }
           limpiarExpirados(user);
           guardarRespaldoLocal();
+          actualizarBarraYMetricasSpei(user);
         }
       } catch (_) {}
     }
@@ -2037,10 +2039,8 @@
         document.getElementById(`tabBtn${n}`).classList.toggle("activa", n === numTab);
         document.getElementById(`tabContenido${n}`).classList.toggle("oculto", n !== numTab);
       });
-      if (numTab === 1) {
-        const user = state.usuarios[state.usuarioActivoId];
-        if (user) actualizarBarraYMetricasSpei(user);
-      }
+      const user = state.usuarios[state.usuarioActivoId];
+      if (user) actualizarBarraYMetricasSpei(user);
       if (numTab === 2) renderListaVendidos();
       if (numTab === 3) {
         renderFichaEspera();
@@ -2070,18 +2070,19 @@
       let comisionPendienteAbonos = 0;
 
       items.forEach((p) => {
-        if (p.estado === "CANCELADA" || p.estado === "DEVOLUCION") return;
+        const estadoNorm = String(p.estado || "").trim().toUpperCase();
+        if (estadoNorm === "CANCELADA" || estadoNorm === "DEVOLUCION") return;
         const monto = Number(p.precio || 0);
         const com = Number(p.comision || monto * 0.1);
 
         totalVendido += monto;
         totalComisionGanada += com;
 
-        if (p.estado === "CONFIRMADA") {
+        if (estadoNorm === "CONFIRMADA") {
           comisionConfirmada += com;
-        } else if (p.estado === "CONGELADA") {
+        } else if (estadoNorm === "CONGELADA") {
           comisionPendienteAbonos += com;
-        } else if (p.estado === "PENDIENTE") {
+        } else if (estadoNorm === "PENDIENTE") {
           const pagsTot = Number(p.parcialidadesTotal || 1);
           const pagsPag = Number(p.parcialidadesPagadas || 1);
           const lib = Number(((com * pagsPag) / pagsTot).toFixed(2));
@@ -2349,31 +2350,32 @@
 
       cont.innerHTML = "";
       lista.forEach((item) => {
+        const estadoNorm = String(item.estado || "").trim().toUpperCase();
         let badgeClase = "est-confirmada";
         let badgeTexto = "Confirmada";
 
-        if (item.estado === "PENDIENTE") {
+        if (estadoNorm === "PENDIENTE") {
           badgeClase = "est-pendiente";
           badgeTexto = `Parcialidad ${item.parcialidadesPagadas}/${item.parcialidadesTotal}`;
-        } else if (item.estado === "CONGELADA") {
+        } else if (estadoNorm === "CONGELADA") {
           badgeClase = "est-congelada";
           badgeTexto = "Congelada (OK)";
-        } else if (item.estado === "CANCELADA") {
+        } else if (estadoNorm === "CANCELADA") {
           badgeClase = "est-cancelada";
           badgeTexto = "Cancelada";
-        } else if (item.estado === "DEVOLUCION") {
+        } else if (estadoNorm === "DEVOLUCION") {
           badgeClase = "est-devolucion";
           badgeTexto = "Devolución 12h";
         }
 
-        const esInactiva = item.estado === "CANCELADA" || item.estado === "DEVOLUCION";
-        const yaConfirmadaTotal = item.estado === "CONFIRMADA";
-        const esCongelada = item.estado === "CONGELADA";
+        const esInactiva = estadoNorm === "CANCELADA" || estadoNorm === "DEVOLUCION";
+        const yaConfirmadaTotal = estadoNorm === "CONFIRMADA";
+        const esCongelada = estadoNorm === "CONGELADA";
         const comisionCalc = Number(item.comision || Number(item.precio || 0) * 0.1);
 
         const textoConfirmar = esCongelada
           ? "✓ OK"
-          : item.estado === "PENDIENTE"
+          : estadoNorm === "PENDIENTE"
           ? `Confirmar (${Number(item.parcialidadesPagadas) + 1}/${item.parcialidadesTotal})`
           : "Confirmar";
 
@@ -2418,7 +2420,7 @@
     window.toqueBotonOkForaneo = function (itemId) {
       const user = state.usuarios[state.usuarioActivoId];
       const item = (user?.productosVendidos || []).find((p) => p.id === itemId);
-      if (!item || item.estado !== "CONGELADA") return;
+      if (!item || String(item.estado || "").trim().toUpperCase() !== "CONGELADA") return;
 
       const ahora = Date.now();
       const prev = state.toquesPorItem[itemId] || { count: 0, lastTs: 0 };
@@ -2468,10 +2470,11 @@
       item.fechaConfirmacionOk = new Date().toLocaleString("es-MX");
 
       guardarRespaldoLocal();
-      await sincronizarUsuarioCloud(user);
-      cerrarModalClaveOk();
       actualizarBarraYMetricasSpei(user);
       renderListaVendidos();
+      await sincronizarUsuarioCloud(user);
+      actualizarBarraYMetricasSpei(user);
+      cerrarModalClaveOk();
 
       const msg = document.getElementById("msgListaVendidos");
       if (msg) {
@@ -2484,9 +2487,10 @@
       const user = state.usuarios[state.usuarioActivoId];
       const msg = document.getElementById("msgListaVendidos");
       const item = (user.productosVendidos || []).find((p) => p.id === itemId);
-      if (!item || item.estado === "CANCELADA" || item.estado === "DEVOLUCION" || item.estado === "CONGELADA") return;
+      const estadoNorm = String(item?.estado || "").trim().toUpperCase();
+      if (!item || estadoNorm === "CANCELADA" || estadoNorm === "DEVOLUCION" || estadoNorm === "CONGELADA") return;
 
-      if (item.estado === "PENDIENTE") {
+      if (estadoNorm === "PENDIENTE") {
         item.parcialidadesPagadas = Number(item.parcialidadesPagadas || 1) + 1;
         if (item.parcialidadesPagadas >= Number(item.parcialidadesTotal || 1)) {
           item.estado = "CONFIRMADA";
@@ -2500,9 +2504,10 @@
       }
 
       guardarRespaldoLocal();
-      await sincronizarUsuarioCloud(user);
       actualizarBarraYMetricasSpei(user);
       renderListaVendidos();
+      await sincronizarUsuarioCloud(user);
+      actualizarBarraYMetricasSpei(user);
       setTimeout(() => (msg.textContent = ""), 3500);
     };
 
@@ -2510,7 +2515,8 @@
       const user = state.usuarios[state.usuarioActivoId];
       const msg = document.getElementById("msgListaVendidos");
       const item = (user.productosVendidos || []).find((p) => p.id === itemId);
-      if (!item || item.estado === "CANCELADA" || item.estado === "DEVOLUCION") return;
+      const estadoNorm = String(item?.estado || "").trim().toUpperCase();
+      if (!item || estadoNorm === "CANCELADA" || estadoNorm === "DEVOLUCION") return;
 
       item.estado = "CANCELADA";
       item.fechaActualizacion = new Date().toLocaleString("es-MX");
@@ -2523,9 +2529,10 @@
       }
 
       guardarRespaldoLocal();
-      await sincronizarUsuarioCloud(user);
       actualizarBarraYMetricasSpei(user);
       renderListaVendidos();
+      await sincronizarUsuarioCloud(user);
+      actualizarBarraYMetricasSpei(user);
       msg.textContent = `Cancelado: ${item.nombre} (Talla ${item.talla}) x${cant}. Stock restaurado al catálogo y comisión descontada.`;
       setTimeout(() => (msg.textContent = ""), 3500);
     };
@@ -2534,7 +2541,8 @@
       const user = state.usuarios[state.usuarioActivoId];
       const msg = document.getElementById("msgListaVendidos");
       const item = (user.productosVendidos || []).find((p) => p.id === itemId);
-      if (!item || item.estado === "CANCELADA" || item.estado === "DEVOLUCION") return;
+      const estadoNorm = String(item?.estado || "").trim().toUpperCase();
+      if (!item || estadoNorm === "CANCELADA" || estadoNorm === "DEVOLUCION") return;
 
       item.estado = "DEVOLUCION";
       item.fechaActualizacion = new Date().toLocaleString("es-MX");
@@ -2550,9 +2558,10 @@
       }
 
       guardarRespaldoLocal();
-      await sincronizarUsuarioCloud(user);
       actualizarBarraYMetricasSpei(user);
       renderListaVendidos();
+      await sincronizarUsuarioCloud(user);
+      actualizarBarraYMetricasSpei(user);
       msg.textContent = `Devolución 12h: ${item.nombre} (Talla ${item.talla}) x${cant} bloqueado en revisión y comisión anulada.`;
 
       const waTexto = encodeURIComponent(
@@ -2573,9 +2582,10 @@
       user.productosVendidos.splice(idx, 1);
 
       guardarRespaldoLocal();
-      await sincronizarUsuarioCloud(user);
       actualizarBarraYMetricasSpei(user);
       renderListaVendidos();
+      await sincronizarUsuarioCloud(user);
+      actualizarBarraYMetricasSpei(user);
 
       if (msg) {
         msg.textContent = `Eliminado de la lista: ${eliminada.nombre} (Talla ${eliminada.talla}).`;
@@ -3300,7 +3310,10 @@
       const items = (user.productosVendidos || []).filter((p) => !p.timestamp || p.timestamp >= corte);
       const retiros = (user.retiros || []).filter((r) => !r.timestamp || r.timestamp >= corte);
 
-      const activos = items.filter((p) => p.estado !== "CANCELADA" && p.estado !== "DEVOLUCION");
+      const activos = items.filter((p) => {
+        const est = String(p.estado || "").trim().toUpperCase();
+        return est !== "CANCELADA" && est !== "DEVOLUCION";
+      });
       const sumaVentas = activos.reduce((a, p) => a + Number(p.precio || 0), 0);
       const sumaCom = activos.reduce((a, p) => a + Number(p.comision || 0), 0);
 
@@ -3315,10 +3328,11 @@
       } else {
         listaV.innerHTML = "";
         items.forEach((p) => {
+          const est = String(p.estado || "").trim().toUpperCase();
           const colorEst =
-            p.estado === "CONFIRMADA"
+            est === "CONFIRMADA"
               ? "#86efac"
-              : p.estado === "PENDIENTE" || p.estado === "CONGELADA"
+              : est === "PENDIENTE" || est === "CONGELADA"
               ? "#fde68a"
               : "#fca5a5";
           const cant = Number(p.cantidad || 1);
