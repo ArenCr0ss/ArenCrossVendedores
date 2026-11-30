@@ -1027,7 +1027,7 @@
               <strong>2. Comisión del 10%:</strong> Recibes el 10% sobre tus ventas confirmadas. En ventas a parcialidades, tu 10% se libera progresivamente conforme se confirman y liquidan los abonos.
             </li>
             <li>
-              <strong>3. Local (1–5) vs Nacional (6–15):</strong> Las vendedoras Locales (1–5) operan con Contado/Efectivo y A Pagos (1, 2 o 3 parcialidades). Las vendedoras Nacionales (6–15) operan únicamente con Efectivo y Tarjeta en pago único, y su 10% queda congelado hasta recibir la validación OK.
+              <strong>3. Mismo sistema para todos (1–15):</strong> Tanto vendedoras Locales (1–5) como Nacionales (6–15) operan con el mismo sistema de registro y confirmación con botón <strong>✓ OK</strong> (7 toques + contraseña <strong>2015</strong>) para liberar el 10% de comisión.
             </li>
             <li>
               <strong>4. Retiro SPEI (mínimo $500 MXN, monto a elegir sin límite):</strong> Al acumular $500.00 MXN o más de tu 10% disponible, puedes elegir exactamente qué monto retirar (desde $500.00 MXN hasta el total de tu saldo disponible) ingresando nombre completo del titular, cuenta SPEI o tarjeta de débito y número de teléfono. Se envía el aviso a WhatsApp (+1 575 654 8307), se guarda el registro en tu historial y se descuenta el monto retirado de tu saldo disponible.
@@ -1146,7 +1146,7 @@
             <select class="select-std" id="selectMetodoPago" onchange="onCambioMetodoPago()"></select>
 
             <div id="bloqueParcialidades" class="oculto">
-              <label class="field-label" for="selectNumParcialidades">Parcialidades (Locales 1–5)</label>
+              <label class="field-label" for="selectNumParcialidades">Parcialidades</label>
               <select class="select-std" id="selectNumParcialidades">
                 <option value="1">1 pago (Liquidado hoy)</option>
                 <option value="2">2 parcialidades (Abono 1/2 hoy)</option>
@@ -1233,7 +1233,7 @@
     </div>
   </div>
 
-  <!-- MODAL DE CLAVE PARA DESCONGELAR SALDO FORÁNEO (7 TOQUES EN ✓ OK) -->
+  <!-- MODAL DE CLAVE PARA CONFIRMAR SALDO (7 TOQUES EN ✓ OK · TODOS LOS USUARIOS) -->
   <div class="modal-backdrop modal-center" id="modalClaveOkBackdrop" onclick="cerrarModalClaveOkFondo(event)">
     <div class="modal-box">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
@@ -2055,7 +2055,7 @@
     };
 
     // =====================================================================
-    // CÁLCULO DE MÉTRICAS Y SALDO DISPONIBLE SPEI (CONGELADO EN FORÁNEAS)
+    // CÁLCULO DE MÉTRICAS Y SALDO DISPONIBLE SPEI (MISMO SISTEMA PARA TODOS)
     // =====================================================================
     function calcularMetricasUsuario(user) {
       const mesActual = user.mesActivo || obtenerClaveMes();
@@ -2106,7 +2106,7 @@
 
       document.getElementById("perfilTitulo").textContent = `${user.nombreVisible} (${user.codigo})`;
       document.getElementById("perfilZonaBadge").textContent =
-        user.tipo === "LOCAL" ? "Local (1–5) · Contado y A Pagos" : "Nacional (6–15) · Efectivo y Tarjeta";
+        user.tipo === "LOCAL" ? "Local (1–5) · Confirmación OK (2015)" : "Nacional (6–15) · Confirmación OK (2015)";
 
       const msgWaSoporte = encodeURIComponent(
         `Hola Admin, soy ${user.nombreVisible} (${user.codigo} - ${user.tipo}) de ArenCross-shopstore y necesito apoyo.`
@@ -2149,17 +2149,11 @@
       document.getElementById("cobroResumenDisponible").textContent = `$${m.saldoDisponible.toFixed(2)}`;
 
       const selPago = document.getElementById("selectMetodoPago");
-      if (user.tipo === "LOCAL") {
-        selPago.innerHTML = `
-          <option value="Contado / Efectivo">Contado / Efectivo (Libera 10% hoy)</option>
-          <option value="A Pagos">A Pagos (1, 2 o 3 parcialidades)</option>
-        `;
-      } else {
-        selPago.innerHTML = `
-          <option value="Efectivo">Efectivo (10% congelado hasta OK)</option>
-          <option value="Tarjeta">Tarjeta (10% congelado hasta OK)</option>
-        `;
-      }
+      selPago.innerHTML = `
+        <option value="Contado / Efectivo">Contado / Efectivo (10% hasta OK)</option>
+        <option value="Tarjeta">Tarjeta (10% hasta OK)</option>
+        <option value="A Pagos">A Pagos (1, 2 o 3 parcialidades)</option>
+      `;
 
       const chkEnvio = document.getElementById("checkConEnvio");
       if (chkEnvio) {
@@ -2667,10 +2661,9 @@
     }
 
     window.onCambioMetodoPago = function () {
-      const user = state.usuarios[state.usuarioActivoId];
       const metodo = document.getElementById("selectMetodoPago").value;
       const bloque = document.getElementById("bloqueParcialidades");
-      if (user?.tipo === "LOCAL" && metodo === "A Pagos") {
+      if (metodo === "A Pagos") {
         bloque.classList.remove("oculto");
       } else {
         bloque.classList.add("oculto");
@@ -2712,16 +2705,10 @@
 
       try {
         const metodo = document.getElementById("selectMetodoPago").value;
-        const esForanea = user.tipo === "NACIONAL";
-        const esAPagos = user.tipo === "LOCAL" && metodo === "A Pagos";
+        const esAPagos = metodo === "A Pagos";
         const parcialidadesTotal = esAPagos ? Number(document.getElementById("selectNumParcialidades").value) : 1;
 
-        let estadoInicial = "CONFIRMADA";
-        if (esForanea) {
-          estadoInicial = "CONGELADA";
-        } else if (parcialidadesTotal > 1) {
-          estadoInicial = "PENDIENTE";
-        }
+        const estadoInicial = parcialidadesTotal > 1 ? "PENDIENTE" : "CONGELADA";
 
         const metodoEtiqueta = parcialidadesTotal > 1 ? `A Pagos (${parcialidadesTotal} parc.)` : metodo;
         const infoEnvio = conEnvio
@@ -2821,9 +2808,7 @@
         abrirModalTicket(ticketGenerado);
 
         msg.style.color = "#86efac";
-        msg.textContent = esForanea
-          ? `Venta foránea ${folioVenta} registrada ($${totalCobrar.toFixed(2)} MXN). Su 10% queda congelado hasta tu OK; envíala al administrador con el botón azul.`
-          : `Venta ${folioVenta} confirmada ($${totalCobrar.toFixed(2)} MXN) y enviada a 2. Cobro. Envíala al administrador con el botón azul.`;
+        msg.textContent = `Venta ${folioVenta} registrada ($${totalCobrar.toFixed(2)} MXN). Su 10% queda en espera de validación con ✓ OK; envíala al administrador con el botón azul.`;
       } finally {
         state.procesandoVenta = false;
         if (btn) btn.disabled = false;
@@ -2842,10 +2827,7 @@
         ? `\nSubtotal prendas: $${Number(ticket.subtotalPrendas).toFixed(2)} MXN\nEnvío Cd. Juárez (${ticket.envio.colonia}, CP ${ticket.envio.cp}): $${Number(ticket.envio.costo).toFixed(2)} MXN (${ticket.envio.descripcion})`
         : `\nEnvío: No aplica ($0.00 MXN)`;
 
-      const notaEstado =
-        ticket.tipoVendedora === "NACIONAL"
-          ? `\n10% congelado hasta validación OK: $${Number(ticket.comisionTotal || 0).toFixed(2)} MXN`
-          : `\n10% de comisión: $${Number(ticket.comisionTotal || 0).toFixed(2)} MXN`;
+      const notaEstado = `\n10% pendiente de validación OK: $${Number(ticket.comisionTotal || 0).toFixed(2)} MXN`;
 
       return (
         `🔔 *NUEVA VENTA - ARENCROSS-SHOPSTORE*\n` +
