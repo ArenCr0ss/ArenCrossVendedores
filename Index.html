@@ -36,6 +36,7 @@
       padding-bottom: 3.5rem;
     }
 
+    /* Encabezado superior limpio */
     header {
       background: rgba(15, 23, 42, 0.96);
       backdrop-filter: blur(8px);
@@ -64,6 +65,9 @@
       display: none !important;
     }
 
+    /* =====================================================================
+       PORTADA DE 15 CUADRITOS INDIVIDUALES
+       ===================================================================== */
     .grid-acceso {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -182,6 +186,9 @@
       min-height: 0.85rem;
     }
 
+    /* =====================================================================
+       BOTONES Y TARJETAS GENERALES
+       ===================================================================== */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -241,6 +248,9 @@
       margin-bottom: 0.95rem;
     }
 
+    /* =====================================================================
+       PERFIL DE VENDEDORA Y 3 PESTAÑAS INTERNAS
+       ===================================================================== */
     .perfil-header {
       display: flex;
       justify-content: space-between;
@@ -307,6 +317,9 @@
       font-size: 0.88rem;
     }
 
+    /* =====================================================================
+       KPIs, BARRA SPEI Y POLÍTICAS (PESTAÑA 1)
+       ===================================================================== */
     .kpis-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -410,6 +423,9 @@
       color: var(--text);
     }
 
+    /* =====================================================================
+       PESTAÑA 2 (COBRO): LISTA DE PRODUCTOS VENDIDOS Y SALDOS
+       ===================================================================== */
     .vendido-item {
       background-color: var(--bg);
       border: 1px solid var(--border);
@@ -478,10 +494,6 @@
       gap: 0.45rem;
     }
 
-    .vendido-botones.con-borrar {
-      grid-template-columns: repeat(4, 1fr);
-    }
-
     .vendido-botones button {
       padding: 0.45rem 0.35rem;
       font-size: 0.78rem;
@@ -494,18 +506,6 @@
     .vendido-botones button:disabled {
       opacity: 0.4;
       cursor: not-allowed;
-    }
-
-    .btn-bote {
-      background-color: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.45) !important;
-      font-size: 0.92rem !important;
-    }
-
-    .btn-bote:hover {
-      background-color: var(--danger);
-      color: #ffffff;
     }
 
     .saldos-mini-bar {
@@ -543,6 +543,9 @@
       font-size: 0.84rem;
     }
 
+    /* =====================================================================
+       PESTAÑA 3: FICHA DE PAGO EN ESPERA + CATÁLOGO EN CUADRITOS
+       ===================================================================== */
     .ficha-espera-card {
       background-color: var(--card);
       border: 1.5px solid var(--accent);
@@ -692,6 +695,9 @@
       color: var(--success);
     }
 
+    /* =====================================================================
+       MODALES
+       ===================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -784,16 +790,24 @@
   </style>
 </head>
 <body>
+  <!-- ENCABEZADO SUPERIOR LIMPIO -->
   <header>
     <div class="brand">PANEL DE VENDEDORAS ArenCross-shopstore</div>
   </header>
 
   <main class="container">
+    <!-- ===================================================================
+         PORTADA: CUADRÍCULA DE 15 CUADRITOS INDIVIDUALES
+         =================================================================== -->
     <section id="vistaPortada">
       <div class="grid-acceso" id="gridVendedoras"></div>
     </section>
 
+    <!-- ===================================================================
+         PERFIL DE LA VENDEDORA (3 PESTAÑAS INTERNAS)
+         =================================================================== -->
     <section id="vistaPerfil" class="oculto">
+      <!-- ENCABEZADO DE PERFIL CON SOPORTE WHATSAPP (+1 575 654 8307) -->
       <div class="card" style="margin-bottom: 0.75rem;">
         <div class="perfil-header">
           <div>
@@ -809,12 +823,16 @@
         </div>
       </div>
 
+      <!-- 3 PESTAÑAS INTERNAS -->
       <div class="tabs-perfil">
         <button type="button" class="tab-btn activa" id="tabBtn1" onclick="cambiarTab(1)">1. Mi Panel</button>
         <button type="button" class="tab-btn" id="tabBtn2" onclick="cambiarTab(2)">2. Cobro</button>
         <button type="button" class="tab-btn" id="tabBtn3" onclick="cambiarTab(3)">3. Catálogo</button>
       </div>
 
+      <!-- =================================================================
+           PESTAÑA 1: 1. MI PANEL
+           ================================================================= -->
       <div id="tabContenido1">
         <div class="card">
           <label class="field-label" for="inputNombrePerfil" style="margin-top: 0;">Tu nombre visible</label>
@@ -824,6 +842,7 @@
           </div>
           <p id="msgNombrePerfil" style="font-size: 0.78rem; color: var(--success); margin-top: 0.3rem;"></p>
 
+          <!-- KPIs -->
           <div class="kpis-grid">
             <div class="kpi-box info">
               <small>Total vendido del mes (<span id="etiquetaMesActivo"></span>)</small>
@@ -847,6 +866,7 @@
             </div>
           </div>
 
+          <!-- BARRA Y BOTÓN DE RETIRO SPEI ($500+ MXN MONTO A ELEGIR) -->
           <div class="barra-meta-wrap">
             <div class="barra-meta-head">
               <span>Progreso hacia mínimo SPEI ($500.00 MXN)</span>
@@ -867,6 +887,7 @@
             <p id="msgSpei" style="font-size: 0.8rem; margin-top: 0.4rem;"></p>
           </div>
 
+          <!-- BOTONES INTERNOS: DEVOLUCIONES (12H) E HISTORIAL (90 DÍAS) Y PDF -->
           <div class="modulos-bar">
             <button type="button" class="btn btn-sec" onclick="toggleModuloInterno('moduloDevoluciones')">
               Devoluciones (12h)
@@ -876,6 +897,7 @@
             </button>
           </div>
 
+          <!-- MÓDULO INTERNO: DEVOLUCIONES (12H) -->
           <div id="moduloDevoluciones" class="card oculto" style="background-color: var(--bg); margin-top: 0.85rem; margin-bottom: 0;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
               <strong style="color: var(--accent); font-size: 0.92rem;">Devoluciones y Bloqueo de 12 Horas</strong>
@@ -887,6 +909,7 @@
             <div id="listaBloqueos12h"></div>
           </div>
 
+          <!-- MÓDULO INTERNO: HISTORIAL (90 DÍAS) Y PDF -->
           <div id="moduloHistorial" class="card oculto" style="background-color: var(--bg); margin-top: 0.85rem; margin-bottom: 0;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem;">
               <strong style="color: var(--accent); font-size: 0.92rem;">Historial (Hasta 90 días)</strong>
@@ -917,6 +940,7 @@
           </div>
         </div>
 
+        <!-- POLÍTICAS DE PRIVACIDAD Y REGLAS DE ARENCROSS-SHOPSTORE -->
         <div class="card">
           <strong style="display: block; font-size: 0.94rem; color: var(--accent); margin-bottom: 0.6rem;">
             Políticas de Privacidad y Reglas de ArenCross-shopstore
@@ -944,7 +968,11 @@
         </div>
       </div>
 
+      <!-- =================================================================
+           PESTAÑA 2: 2. COBRO
+           ================================================================= -->
       <div id="tabContenido2" class="oculto">
+        <!-- NOMBRE Y CÓDIGO -->
         <div class="card" style="padding: 0.75rem 1rem; margin-bottom: 0.75rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
             <div>
@@ -955,6 +983,7 @@
           </div>
         </div>
 
+        <!-- LISTA GUARDADA DE PRODUCTOS VENDIDOS + BOTONES VERDE / ROJO / GRIS -->
         <div class="card" style="margin-bottom: 0.75rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.65rem;">
             <strong style="font-size: 0.95rem; color: var(--accent);">Productos vendidos</strong>
@@ -967,6 +996,7 @@
           <div id="contenedorListaVendidos"></div>
         </div>
 
+        <!-- SALDOS / CUENTA DE LA VENDEDORA -->
         <div class="card">
           <div class="saldos-mini-bar">
             <div>
@@ -985,7 +1015,11 @@
         </div>
       </div>
 
+      <!-- =================================================================
+           PESTAÑA 3: 3. CATÁLOGO + FICHA DE PAGO EN ESPERA + TICKET
+           ================================================================= -->
       <div id="tabContenido3" class="oculto">
+        <!-- FICHA DE PAGO EN ESPERA -->
         <div class="ficha-espera-card" id="bloqueFichaEspera">
           <div class="ficha-espera-header">
             <div>
@@ -1028,6 +1062,7 @@
           <p id="msgVenta" style="font-size: 0.8rem; margin-top: 0.45rem;"></p>
         </div>
 
+        <!-- BUSCADOR, FILTRO Y CUADRITOS DEL CATÁLOGO -->
         <div class="card">
           <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
             <input class="input-std" style="flex: 1; min-width: 150px;" type="text" id="buscadorCatalogo" placeholder="Buscar producto..." oninput="renderCatalogo()" />
@@ -1042,6 +1077,7 @@
     </section>
   </main>
 
+  <!-- VISOR DE MEDIA PANTALLA PARA ELEGIR TALLA Y AGREGAR A LA FICHA EN ESPERA -->
   <div class="modal-backdrop" id="visorBackdrop" onclick="cerrarVisorFondo(event)">
     <div class="modal-sheet">
       <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -1063,6 +1099,7 @@
     </div>
   </div>
 
+  <!-- MODAL DE RETIRO SPEI (MÍNIMO $500 MXN, MONTO A ELEGIR SIN LÍMITE MÁXIMO) -->
   <div class="modal-backdrop modal-center" id="modalRetiroBackdrop" onclick="cerrarModalRetiroFondo(event)">
     <div class="modal-box">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
@@ -1097,6 +1134,7 @@
     </div>
   </div>
 
+  <!-- MODAL DE TICKET DE VENTA AUTOMÁTICO (WHATSAPP / PDF) -->
   <div class="modal-backdrop modal-center" id="modalTicketBackdrop" onclick="cerrarModalTicketFondo(event)">
     <div class="modal-box">
       <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -1120,6 +1158,7 @@
     </div>
   </div>
 
+  <!-- MODAL PARA MODIFICAR NOMBRE DESDE LA PORTADA VALIDANDO CONTRASEÑA -->
   <div class="modal-backdrop modal-center" id="modalNombreBackdrop" onclick="cerrarModalNombreFondo(event)">
     <div class="modal-box">
       <strong style="display: block; color: var(--accent); margin-bottom: 0.5rem;" id="modalNombreTitulo">Editar nombre</strong>
@@ -1279,42 +1318,55 @@
 
     cargarRespaldoLocal();
 
-    function parsePrecioNumerico(val) {
-      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
-      if (typeof val === "string") {
-        const limpio = val.replace(/[^0-9.-]/g, "");
-        const n = Number(limpio);
-        return Number.isFinite(n) ? n : 0;
-      }
-      return 0;
-    }
-
     function normalizarProductoFirestore(docSnap) {
       const d = docSnap.data() || {};
       let tallasObj = {};
-      if (d.tallas && typeof d.tallas === "object" && !Array.isArray(d.tallas)) {
+      const soldOutSizesSet = new Set(
+        Array.isArray(d.soldOutSizes)
+          ? d.soldOutSizes.map((s) => String(s).trim().toUpperCase()).filter(Boolean)
+          : []
+      );
+
+      if (d.tallas && typeof d.tallas === "object" && !Array.isArray(d.tallas) && Object.keys(d.tallas).length > 0) {
         Object.entries(d.tallas).forEach(([t, cant]) => {
-          tallasObj[t] = Math.max(0, Number(cant || 0));
+          const k = String(t).trim().toUpperCase();
+          tallasObj[k] = d.soldOut || soldOutSizesSet.has(k) ? 0 : Math.max(0, Number(cant || 0));
         });
-      } else if (Array.isArray(d.tallas)) {
+      } else if (d.unitsBySize && typeof d.unitsBySize === "object" && !Array.isArray(d.unitsBySize) && Object.keys(d.unitsBySize).length > 0) {
+        Object.entries(d.unitsBySize).forEach(([t, cant]) => {
+          const k = String(t).trim().toUpperCase();
+          tallasObj[k] = d.soldOut || soldOutSizesSet.has(k) ? 0 : Math.max(0, Number(cant || 0));
+        });
+      } else if (Array.isArray(d.sizes) && d.sizes.length > 0) {
+        d.sizes.forEach((t) => {
+          const k = String(t).trim().toUpperCase();
+          if (k) tallasObj[k] = d.soldOut || soldOutSizesSet.has(k) ? 0 : 1;
+        });
+      } else if (Array.isArray(d.tallas) && d.tallas.length > 0) {
         d.tallas.forEach((t) => {
-          if (typeof t === "string") tallasObj[t] = 1;
-          else if (t && t.talla) tallasObj[t.talla] = Math.max(0, Number(t.cantidad ?? t.stock ?? 1));
+          if (typeof t === "string") {
+            const k = t.trim().toUpperCase();
+            tallasObj[k] = d.soldOut || soldOutSizesSet.has(k) ? 0 : 1;
+          } else if (t && t.talla) {
+            const k = String(t.talla).trim().toUpperCase();
+            tallasObj[k] = d.soldOut || soldOutSizesSet.has(k) ? 0 : Math.max(0, Number(t.cantidad ?? t.stock ?? 1));
+          }
         });
       } else if (typeof d.stock === "number") {
-        tallasObj = { UNI: Math.max(0, Number(d.stock)) };
+        tallasObj = { UNI: d.soldOut ? 0 : Math.max(0, Number(d.stock)) };
       } else {
-        tallasObj = { UNI: 1 };
+        tallasObj = { UNI: d.soldOut ? 0 : 1 };
       }
 
-      const rawPrecio = d.price ?? d.precio ?? d.precioVenta ?? 0;
+      const imgPrincipal =
+        (Array.isArray(d.images) && d.images[0]) || d.imagen || d.foto || d.img || "";
 
       return {
         id: docSnap.id,
-        nombre: d.name || d.nombre || d.titulo || "Producto",
-        categoria: d.cat || d.categoria || d.tipo || "Tienda",
-        precio: parsePrecioNumerico(rawPrecio),
-        imagen: d.img || d.imagen || d.foto || "",
+        nombre: d.nombre || d.name || d.titulo || "Producto",
+        categoria: d.categoria || d.cat || d.tipo || "Tienda",
+        precio: Number(d.precio ?? d.price ?? d.precioVenta ?? 0),
+        imagen: imgPrincipal,
         tallas: tallasObj,
         bloqueos12h: d.bloqueos12h && typeof d.bloqueos12h === "object" ? d.bloqueos12h : {}
       };
@@ -1365,7 +1417,7 @@
     inicializarFirebase();
 
     async function sincronizarUsuarioCloud(user) {
-      if (!db || !usuarioAutenticadoFirebase || !user) return;
+      if (!db || !user) return;
       try {
         const ref = doc(db, "vendedoras", user.id);
         await setDoc(
@@ -1387,7 +1439,7 @@
     }
 
     async function cargarUsuarioCloudSiExiste(user) {
-      if (!db || !usuarioAutenticadoFirebase || !user) return;
+      if (!db || !user) return;
       try {
         const ref = doc(db, "vendedoras", user.id);
         const snap = await getDoc(ref);
@@ -1410,13 +1462,43 @@
     }
 
     async function descontarStockCloud(prod) {
-      if (!db || !usuarioAutenticadoFirebase || !prod) return;
+      if (!db || !prod) return;
       try {
         const ref = doc(db, "productos", prod.id);
-        await setDoc(ref, { tallas: prod.tallas, bloqueos12h: prod.bloqueos12h || {} }, { merge: true });
-      } catch (_) {}
+        const tallasLimpias = {};
+        let totalUnidades = 0;
+        const tallasAgotadas = [];
+
+        Object.entries(prod.tallas || {}).forEach(([t, cant]) => {
+          const key = String(t).trim().toUpperCase();
+          const qty = Math.max(0, Number(cant || 0));
+          tallasLimpias[key] = qty;
+          totalUnidades += qty;
+          if (qty <= 0 && key !== "UNI") {
+            tallasAgotadas.push(key);
+          }
+        });
+
+        await setDoc(
+          ref,
+          {
+            tallas: tallasLimpias,
+            unitsBySize: tallasLimpias,
+            totalUnits: totalUnidades,
+            soldOutSizes: tallasAgotadas,
+            soldOut: totalUnidades <= 0,
+            bloqueos12h: prod.bloqueos12h || {}
+          },
+          { merge: true }
+        );
+      } catch (err) {
+        console.error("Error sincronizando stock con tienda grande:", err);
+      }
     }
 
+    // =====================================================================
+    // CIERRE MENSUAL AUTOMÁTICO A FIN DE MES CON PDF Y REINICIO A $0.00
+    // =====================================================================
     function generarPDFCierreMensual(user, resumenCierre) {
       const win = window.open("", "_blank");
       if (!win) return;
@@ -1514,7 +1596,7 @@
         `• Total retiros SPEI: $${Number(totalRetirado).toFixed(2)} MXN\n` +
         (detalleVentas ? `\n*Detalle de ventas:*\n${detalleVentas}` : `\n*Detalle de ventas:* Sin ventas en el mes.`);
 
-      if (db && usuarioAutenticadoFirebase) {
+      if (db) {
         try {
           const cierreDocRef = doc(db, "cierres_mensuales", registroCierre.id);
           await setDoc(
@@ -1587,6 +1669,7 @@
         user.cierresMensuales = user.cierresMensuales || [];
         user.cierresMensuales.unshift(registroCierre);
 
+        // Reiniciar mes activo a $0.00 MXN para el nuevo mes
         user.mesActivo = mesHoy;
         user.ventas = [];
         user.productosVendidos = [];
@@ -1599,6 +1682,9 @@
       }
     }
 
+    // =====================================================================
+    // PORTADA Y ACCESO
+    // =====================================================================
     window.togglePassInput = function (inputId, btn) {
       const inp = document.getElementById(inputId);
       if (!inp) return;
@@ -1719,6 +1805,9 @@
       renderPortada();
     };
 
+    // =====================================================================
+    // PESTAÑAS INTERNAS Y MÓDULOS DESPLEGABLES
+    // =====================================================================
     window.cambiarTab = function (numTab) {
       [1, 2, 3].forEach((n) => {
         document.getElementById(`tabBtn${n}`).classList.toggle("activa", n === numTab);
@@ -1741,6 +1830,9 @@
       }
     };
 
+    // =====================================================================
+    // CÁLCULO DE MÉTRICAS Y SALDO DISPONIBLE SPEI
+    // =====================================================================
     function calcularMetricasUsuario(user) {
       const mesActual = user.mesActivo || obtenerClaveMes();
       const items = (user.productosVendidos || []).filter((p) => !p.mes || p.mes === mesActual);
@@ -1865,6 +1957,9 @@
       setTimeout(() => (msg.textContent = ""), 2500);
     };
 
+    // =====================================================================
+    // RETIRO SPEI ($500+ MXN · MONTO A ELEGIR SIN LÍMITE MÁXIMO)
+    // =====================================================================
     window.abrirModalRetiroSpei = function () {
       const user = state.usuarios[state.usuarioActivoId];
       const msg = document.getElementById("msgSpei");
@@ -1982,6 +2077,9 @@
       }
     };
 
+    // =====================================================================
+    // PESTAÑA 2 (COBRO): PRODUCTOS VENDIDOS Y BOTONES VERDE / ROJO / GRIS
+    // =====================================================================
     function renderListaVendidos() {
       const user = state.usuarios[state.usuarioActivoId];
       const cont = document.getElementById("contenedorListaVendidos");
@@ -2012,7 +2110,6 @@
           badgeTexto = "Devolución 12h";
         }
 
-        const esCancelada = item.estado === "CANCELADA";
         const esInactiva = item.estado === "CANCELADA" || item.estado === "DEVOLUCION";
         const yaConfirmadaTotal = item.estado === "CONFIRMADA";
         const textoConfirmar =
@@ -2035,7 +2132,7 @@
             </div>
             <span class="badge-estado ${badgeClase}">${badgeTexto}</span>
           </div>
-          <div class="vendido-botones ${esCancelada ? "con-borrar" : ""}">
+          <div class="vendido-botones">
             <button type="button" class="btn-verde" ${yaConfirmadaTotal || esInactiva ? "disabled" : ""} onclick="accionConfirmarProducto('${item.id}')">
               ${textoConfirmar}
             </button>
@@ -2045,35 +2142,11 @@
             <button type="button" class="btn-gris" ${esInactiva ? "disabled" : ""} onclick="accionDevolverProducto('${item.id}')">
               Devolución
             </button>
-            ${
-              esCancelada
-                ? `<button type="button" class="btn-bote" title="Eliminar producto cancelado" onclick="accionEliminarCancelado('${item.id}')">🗑️</button>`
-                : ""
-            }
           </div>
         `;
         cont.appendChild(div);
       });
     }
-
-    window.accionEliminarCancelado = async function (itemId) {
-      const user = state.usuarios[state.usuarioActivoId];
-      const msg = document.getElementById("msgListaVendidos");
-      if (!user) return;
-      const idx = (user.productosVendidos || []).findIndex(
-        (p) => p.id === itemId && p.estado === "CANCELADA"
-      );
-      if (idx === -1) return;
-
-      const eliminado = user.productosVendidos[idx];
-      user.productosVendidos.splice(idx, 1);
-
-      guardarRespaldoLocal();
-      await sincronizarUsuarioCloud(user);
-      renderPerfilCompleto();
-      msg.textContent = `Eliminado de la lista: ${eliminado.nombre} (Talla ${eliminado.talla}).`;
-      setTimeout(() => (msg.textContent = ""), 3000);
-    };
 
     window.accionConfirmarProducto = async function (itemId) {
       const user = state.usuarios[state.usuarioActivoId];
@@ -2153,6 +2226,9 @@
       window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${waTexto}`, "_blank");
     };
 
+    // =====================================================================
+    // PESTAÑA 3: FICHA EN ESPERA, DESCUENTO DE INVENTARIO Y TICKET
+    // =====================================================================
     window.limpiarCuenta = function () {
       state.cuenta = [];
       renderFichaEspera();
@@ -2284,7 +2360,7 @@
 
         for (const item of state.cuenta) {
           const prod = state.productos.find((p) => p.id === item.prodId);
-          prod.tallas[item.talla] = Number(prod.tallas[item.talla]) - item.cantidad;
+          prod.tallas[item.talla] = Math.max(0, Number(prod.tallas[item.talla]) - item.cantidad);
           productosModificados.set(prod.id, prod);
 
           const cant = Number(item.cantidad || 1);
@@ -2356,6 +2432,9 @@
       }
     };
 
+    // =====================================================================
+    // TICKET DE VENTA (WHATSAPP Y PDF)
+    // =====================================================================
     function abrirModalTicket(ticket) {
       if (!ticket) return;
       const box = document.getElementById("ticketVisualContenido");
@@ -2487,6 +2566,9 @@
       win.document.close();
     };
 
+    // =====================================================================
+    // CATÁLOGO Y VISOR DE MEDIA PANTALLA
+    // =====================================================================
     window.renderCatalogo = function () {
       const grid = document.getElementById("gridCatalogoProductos");
       const selCat = document.getElementById("filtroCatCatalogo");
@@ -2638,6 +2720,9 @@
       renderCatalogo();
     };
 
+    // =====================================================================
+    // MÓDULOS INTERNOS: DEVOLUCIONES 12H E HISTORIAL 90 DÍAS / PDF
+    // =====================================================================
     function renderModuloDevoluciones() {
       const listaBloq = document.getElementById("listaBloqueos12h");
       if (!listaBloq) return;
