@@ -1318,44 +1318,64 @@
 
     cargarRespaldoLocal();
 
+    function normalizarClaveTalla(rawSize) {
+      const limpia = String(rawSize || "").trim().toUpperCase();
+      if (limpia === "CHICO" || limpia === "S" || limpia === "SMALL") return "CH";
+      if (limpia === "MEDIANO" || limpia === "MEDIANA" || limpia === "MEDIUM") return "M";
+      if (limpia === "GRANDE" || limpia === "LARGE") return "G";
+      if (limpia === "EXTRAGRANDE" || limpia === "EXTRA GRANDE" || limpia === "EG") return "XL";
+      return limpia;
+    }
+
     function normalizarProductoFirestore(docSnap) {
       const d = docSnap.data() || {};
-      let tallasObj = {};
+      const productoAgotado = Boolean(d.soldOut);
+
+      // 1. Tallas marcadas como agotadas en la tienda grande (prioridad absoluta)
       const soldOutSizesSet = new Set(
         Array.isArray(d.soldOutSizes)
-          ? d.soldOutSizes.map((s) => String(s).trim().toUpperCase()).filter(Boolean)
+          ? d.soldOutSizes.map((s) => normalizarClaveTalla(s)).filter(Boolean)
           : []
       );
 
-      if (d.tallas && typeof d.tallas === "object" && !Array.isArray(d.tallas) && Object.keys(d.tallas).length > 0) {
-        Object.entries(d.tallas).forEach(([t, cant]) => {
-          const k = String(t).trim().toUpperCase();
-          tallasObj[k] = d.soldOut || soldOutSizesSet.has(k) ? 0 : Math.max(0, Number(cant || 0));
-        });
-      } else if (d.unitsBySize && typeof d.unitsBySize === "object" && !Array.isArray(d.unitsBySize) && Object.keys(d.unitsBySize).length > 0) {
-        Object.entries(d.unitsBySize).forEach(([t, cant]) => {
-          const k = String(t).trim().toUpperCase();
-          tallasObj[k] = d.soldOut || soldOutSizesSet.has(k) ? 0 : Math.max(0, Number(cant || 0));
-        });
-      } else if (Array.isArray(d.sizes) && d.sizes.length > 0) {
-        d.sizes.forEach((t) => {
-          const k = String(t).trim().toUpperCase();
-          if (k) tallasObj[k] = d.soldOut || soldOutSizesSet.has(k) ? 0 : 1;
-        });
-      } else if (Array.isArray(d.tallas) && d.tallas.length > 0) {
-        d.tallas.forEach((t) => {
-          if (typeof t === "string") {
-            const k = t.trim().toUpperCase();
-            tallasObj[k] = d.soldOut || soldOutSizesSet.has(k) ? 0 : 1;
-          } else if (t && t.talla) {
-            const k = String(t.talla).trim().toUpperCase();
-            tallasObj[k] = d.soldOut || soldOutSizesSet.has(k) ? 0 : Math.max(0, Number(t.cantidad ?? t.stock ?? 1));
+      // 2. Mapa de unidades exactas guardadas en unitsBySize o tallas
+      const mapaUnidades = {};
+      const fuentesUnidades = [d.unitsBySize, d.tallas];
+      fuentesUnidades.forEach((fuente) => {
+        if (fuente && typeof fuente === "object" && !Array.isArray(fuente)) {
+          Object.entries(fuente).forEach(([t, cant]) => {
+            const k = normalizarClaveTalla(t);
+            if (!k) return;
+            const n = Math.max(0, Number(cant || 0));
+            if (!(k in mapaUnidades) || n > 0) {
+              mapaUnidades[k] = n;
+            }
+          });
+        }
+      });
+
+      // 3. Lista oficial de tallas que muestra la tienda grande (d.sizes)
+      const tallasOficiales = Array.isArray(d.sizes) && d.sizes.length > 0
+        ? d.sizes.map((s) => normalizarClaveTalla(s)).filter(Boolean)
+        : Object.keys(mapaUnidades);
+
+      let tallasObj = {};
+
+      if (tallasOficiales.length > 0) {
+        tallasOficiales.forEach((k) => {
+          if (productoAgotado || soldOutSizesSet.has(k)) {
+            tallasObj[k] = 0;
+          } else if (k in mapaUnidades) {
+            tallasObj[k] = mapaUnidades[k];
+          } else {
+            // Si la talla está activa en la tienda grande pero sin número explícito, toma 1 pieza disponible
+            tallasObj[k] = 1;
           }
         });
       } else if (typeof d.stock === "number") {
-        tallasObj = { UNI: d.soldOut ? 0 : Math.max(0, Number(d.stock)) };
+        tallasObj = { UNI: productoAgotado ? 0 : Math.max(0, Number(d.stock)) };
       } else {
-        tallasObj = { UNI: d.soldOut ? 0 : 1 };
+        tallasObj = { UNI: productoAgotado ? 0 : 1 };
       }
 
       const imgPrincipal =
@@ -1470,7 +1490,8 @@
         const tallasAgotadas = [];
 
         Object.entries(prod.tallas || {}).forEach(([t, cant]) => {
-          const key = String(t).trim().toUpperCase();
+          const key = normalizarClaveTalla(t);
+          if (!key) return;
           const qty = Math.max(0, Number(cant || 0));
           tallasLimpias[key] = qty;
           totalUnidades += qty;
