@@ -931,7 +931,7 @@
               <strong id="kpiSaldoDisponible">$0.00 MXN</strong>
             </div>
             <div class="kpi-box warn">
-              <small>Pendiente por abonos / congelado</small>
+              <small>Pendiente por abonos / validación</small>
               <strong id="kpiSaldoPendiente">$0.00 MXN</strong>
             </div>
             <div class="kpi-box info" style="grid-column: span 2;">
@@ -1027,7 +1027,7 @@
               <strong>2. Comisión del 10%:</strong> Recibes el 10% sobre tus ventas confirmadas. En ventas a parcialidades, tu 10% se libera progresivamente conforme se confirman y liquidan los abonos.
             </li>
             <li>
-              <strong>3. Mismo sistema para todos (1–15):</strong> Tanto vendedoras Locales (1–5) como Nacionales (6–15) operan con el mismo sistema de registro y confirmación con botón <strong>✓ OK</strong> (7 toques + contraseña <strong>2015</strong>) para liberar el 10% de comisión.
+              <strong>3. Vendedoras Locales (1–5) y Nacionales (6–15):</strong> En vendedoras Locales (1–5) el 10% entra directo al confirmar la venta para acumular su barra de $500; en Nacionales (6–15) se valida con botón <strong>✓ OK</strong> (7 toques + contraseña <strong>2015</strong>) para liberar el 10% de comisión.
             </li>
             <li>
               <strong>4. Retiro SPEI (mínimo $500 MXN, monto a elegir sin límite):</strong> Al acumular $500.00 MXN o más de tu 10% disponible, puedes elegir exactamente qué monto retirar (desde $500.00 MXN hasta el total de tu saldo disponible) ingresando nombre completo del titular, cuenta SPEI o tarjeta de débito y número de teléfono. Se envía el aviso a WhatsApp (+1 575 654 8307), se guarda el registro en tu historial y se descuenta el monto retirado de tu saldo disponible.
@@ -1233,7 +1233,7 @@
     </div>
   </div>
 
-  <!-- MODAL DE CLAVE PARA CONFIRMAR SALDO (7 TOQUES EN ✓ OK · TODOS LOS USUARIOS) -->
+  <!-- MODAL DE CLAVE PARA CONFIRMAR SALDO (7 TOQUES EN ✓ OK · VENDEDORAS NACIONALES) -->
   <div class="modal-backdrop modal-center" id="modalClaveOkBackdrop" onclick="cerrarModalClaveOkFondo(event)">
     <div class="modal-box">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
@@ -2081,7 +2081,11 @@
         if (estadoNorm === "CONFIRMADA") {
           comisionConfirmada += com;
         } else if (estadoNorm === "CONGELADA") {
-          comisionPendienteAbonos += com;
+          if (user.tipo === "LOCAL") {
+            comisionConfirmada += com;
+          } else {
+            comisionPendienteAbonos += com;
+          }
         } else if (estadoNorm === "PENDIENTE") {
           const pagsTot = Number(p.parcialidadesTotal || 1);
           const pagsPag = Number(p.parcialidadesPagadas || 1);
@@ -2161,7 +2165,7 @@
 
       document.getElementById("perfilTitulo").textContent = `${user.nombreVisible} (${user.codigo})`;
       document.getElementById("perfilZonaBadge").textContent =
-        user.tipo === "LOCAL" ? "Local (1–5) · Confirmación OK (2015)" : "Nacional (6–15) · Confirmación OK (2015)";
+        user.tipo === "LOCAL" ? "Local (1–5) · 10% directo al confirmar" : "Nacional (6–15) · Confirmación OK (2015)";
 
       const msgWaSoporte = encodeURIComponent(
         `Hola Admin, soy ${user.nombreVisible} (${user.codigo} - ${user.tipo}) de ArenCross-shopstore y necesito apoyo.`
@@ -2175,7 +2179,14 @@
       document.getElementById("cobroHeaderCodigo").textContent = `${user.codigo} · ${user.tipo}`;
 
       const selPago = document.getElementById("selectMetodoPago");
-      selPago.innerHTML = `
+      selPago.innerHTML =
+        user.tipo === "LOCAL"
+          ? `
+        <option value="Contado / Efectivo">Contado / Efectivo (10% directo)</option>
+        <option value="Tarjeta">Tarjeta (10% directo)</option>
+        <option value="A Pagos">A Pagos (1, 2 o 3 parcialidades)</option>
+      `
+          : `
         <option value="Contado / Efectivo">Contado / Efectivo (10% hasta OK)</option>
         <option value="Tarjeta">Tarjeta (10% hasta OK)</option>
         <option value="A Pagos">A Pagos (1, 2 o 3 parcialidades)</option>
@@ -2350,7 +2361,10 @@
 
       cont.innerHTML = "";
       lista.forEach((item) => {
-        const estadoNorm = String(item.estado || "").trim().toUpperCase();
+        let estadoNorm = String(item.estado || "").trim().toUpperCase();
+        if (user.tipo === "LOCAL" && estadoNorm === "CONGELADA") {
+          estadoNorm = "CONFIRMADA";
+        }
         let badgeClase = "est-confirmada";
         let badgeTexto = "Confirmada";
 
@@ -2488,7 +2502,7 @@
       const msg = document.getElementById("msgListaVendidos");
       const item = (user.productosVendidos || []).find((p) => p.id === itemId);
       const estadoNorm = String(item?.estado || "").trim().toUpperCase();
-      if (!item || estadoNorm === "CANCELADA" || estadoNorm === "DEVOLUCION" || estadoNorm === "CONGELADA") return;
+      if (!item || estadoNorm === "CANCELADA" || estadoNorm === "DEVOLUCION" || (user.tipo !== "LOCAL" && estadoNorm === "CONGELADA")) return;
 
       if (estadoNorm === "PENDIENTE") {
         item.parcialidadesPagadas = Number(item.parcialidadesPagadas || 1) + 1;
@@ -2753,7 +2767,12 @@
         const esAPagos = metodo === "A Pagos";
         const parcialidadesTotal = esAPagos ? Number(document.getElementById("selectNumParcialidades").value) : 1;
 
-        const estadoInicial = parcialidadesTotal > 1 ? "PENDIENTE" : "CONGELADA";
+        const estadoInicial =
+          parcialidadesTotal > 1
+            ? "PENDIENTE"
+            : user.tipo === "LOCAL"
+            ? "CONFIRMADA"
+            : "CONGELADA";
 
         const metodoEtiqueta = parcialidadesTotal > 1 ? `A Pagos (${parcialidadesTotal} parc.)` : metodo;
         const infoEnvio = conEnvio
@@ -2856,7 +2875,10 @@
         abrirModalTicket(ticketGenerado);
 
         msg.style.color = "#86efac";
-        msg.textContent = `Venta ${folioVenta} registrada ($${totalCobrar.toFixed(2)} MXN). Su 10% queda en espera de validación con ✓ OK; envíala al administrador con el botón azul.`;
+        msg.textContent =
+          user.tipo === "LOCAL"
+            ? `Venta ${folioVenta} registrada ($${totalCobrar.toFixed(2)} MXN). Su 10% ($${comisionTotal.toFixed(2)} MXN) se sumó a tu saldo disponible; envíala al administrador con el botón azul.`
+            : `Venta ${folioVenta} registrada ($${totalCobrar.toFixed(2)} MXN). Su 10% queda en espera de validación con ✓ OK; envíala al administrador con el botón azul.`;
       } finally {
         state.procesandoVenta = false;
         if (btn) btn.disabled = false;
@@ -2875,7 +2897,10 @@
         ? `\nSubtotal prendas: $${Number(ticket.subtotalPrendas).toFixed(2)} MXN\nEnvío Cd. Juárez (${ticket.envio.colonia}, CP ${ticket.envio.cp}): $${Number(ticket.envio.costo).toFixed(2)} MXN (${ticket.envio.descripcion})`
         : `\nEnvío: No aplica ($0.00 MXN)`;
 
-      const notaEstado = `\n10% pendiente de validación OK: $${Number(ticket.comisionTotal || 0).toFixed(2)} MXN`;
+      const notaEstado =
+        ticket.tipoVendedora === "LOCAL"
+          ? `\n10% acreditado en saldo disponible: $${Number(ticket.comisionTotal || 0).toFixed(2)} MXN`
+          : `\n10% pendiente de validación OK: $${Number(ticket.comisionTotal || 0).toFixed(2)} MXN`;
 
       return (
         `🔔 *NUEVA VENTA - ARENCROSS-SHOPSTORE*\n` +
@@ -3328,7 +3353,8 @@
       } else {
         listaV.innerHTML = "";
         items.forEach((p) => {
-          const est = String(p.estado || "").trim().toUpperCase();
+          let est = String(p.estado || "").trim().toUpperCase();
+          if (user.tipo === "LOCAL" && est === "CONGELADA") est = "CONFIRMADA";
           const colorEst =
             est === "CONFIRMADA"
               ? "#86efac"
@@ -3343,7 +3369,7 @@
           div.innerHTML = `
             <div style="width:100%; display:flex; justify-content:space-between;">
               <strong>${p.nombre} (Talla ${p.talla}) x${cant}</strong>
-              <span style="color:${colorEst}; font-weight:700;">${p.estado}</span>
+              <span style="color:${colorEst}; font-weight:700;">${est}</span>
             </div>
             <div style="font-size:0.75rem; color:var(--muted);">${p.fecha} · ${p.metodo} · Folio ${p.folioVenta}</div>
             <div style="font-size:0.79rem; color:var(--accent);">Precio: $${Number(p.precio).toFixed(2)} MXN - $${Number(p.comision).toFixed(2)} MXN (10%)</div>
