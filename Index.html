@@ -1,0 +1,2818 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PANEL DE VENDEDORAS ArenCross-shopstore</title>
+  <style>
+    /* =====================================================================
+       PALETA OSCURA BASE (#0f172a, #1e293b, #38bdf8, #22c55e, #94a3b8, #f8fafc)
+       ===================================================================== */
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --neutral: #64748b;
+      --warning: #f59e0b;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 3.5rem;
+    }
+
+    /* Encabezado superior limpio */
+    header {
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      text-align: center;
+    }
+
+    .brand {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--accent);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       PORTADA DE 15 CUADRITOS INDIVIDUALES
+       ===================================================================== */
+    .grid-acceso {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 680px) {
+      .grid-acceso {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .cuadro-vendedora {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .cuadro-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .badge-zona {
+      background-color: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.68rem;
+      white-space: nowrap;
+    }
+
+    .cuadro-nombre-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .cuadro-nombre {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-edit-mini {
+      background-color: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.22rem 0.45rem;
+      font-size: 0.72rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-edit-mini:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pass-wrap input {
+      width: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 2.1rem 0.5rem 0.6rem;
+      font-size: 0.85rem;
+    }
+
+    .pass-wrap input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn-ojito {
+      position: absolute;
+      right: 0.35rem;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 0.2rem 0.3rem;
+      line-height: 1;
+    }
+
+    .btn-ojito:hover {
+      color: var(--accent);
+    }
+
+    .msg-error {
+      color: #fca5a5;
+      font-size: 0.73rem;
+      min-height: 0.85rem;
+    }
+
+    /* =====================================================================
+       BOTONES Y TARJETAS GENERALES
+       ===================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      background-color: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.84rem;
+      transition: opacity 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-sec {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-verde {
+      background-color: var(--success);
+      color: #052e16;
+    }
+
+    .btn-rojo {
+      background-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-gris {
+      background-color: var(--neutral);
+      color: #ffffff;
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 0.95rem;
+    }
+
+    /* =====================================================================
+       PERFIL DE VENDEDORA Y 3 PESTAÑAS INTERNAS
+       ===================================================================== */
+    .perfil-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .perfil-titulo {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .perfil-acciones-top {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tabs-perfil {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+      background-color: var(--card);
+      padding: 0.4rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.activa {
+      background-color: var(--accent);
+      color: #0f172a;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+      margin-top: 0.6rem;
+    }
+
+    .input-std, .select-std {
+      width: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.88rem;
+    }
+
+    /* =====================================================================
+       KPIs, BARRA SPEI Y POLÍTICAS (PESTAÑA 1)
+       ===================================================================== */
+    .kpis-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+    }
+
+    .kpi-box {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem;
+    }
+
+    .kpi-box small {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .kpi-box strong {
+      font-size: 1.02rem;
+      color: var(--success);
+    }
+
+    .kpi-box.info strong {
+      color: var(--accent);
+    }
+
+    .kpi-box.warn strong {
+      color: var(--warning);
+    }
+
+    .barra-meta-wrap {
+      margin-top: 0.85rem;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+    }
+
+    .barra-meta-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 0.4rem;
+      color: var(--muted);
+    }
+
+    .barra-track {
+      width: 100%;
+      height: 10px;
+      background-color: #090d16;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .barra-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .spei-preview {
+      margin-top: 0.65rem;
+      background-color: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 8px;
+      padding: 0.65rem;
+      font-size: 0.8rem;
+      color: #bbf7d0;
+    }
+
+    .modulos-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+    }
+
+    .politicas-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+
+    .politicas-lista li {
+      list-style: none;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      line-height: 1.45;
+    }
+
+    .politicas-lista strong {
+      color: var(--text);
+    }
+
+    /* =====================================================================
+       PESTAÑA 2 (COBRO): LISTA DE PRODUCTOS VENDIDOS Y SALDOS
+       ===================================================================== */
+    .vendido-item {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      margin-bottom: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .vendido-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .vendido-titulo {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .vendido-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .badge-estado {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .est-confirmada {
+      background-color: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .est-pendiente {
+      background-color: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .est-cancelada {
+      background-color: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .est-devolucion {
+      background-color: rgba(100, 116, 139, 0.25);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .vendido-botones {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+    }
+
+    .vendido-botones button {
+      padding: 0.45rem 0.35rem;
+      font-size: 0.78rem;
+      border-radius: 7px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    .vendido-botones button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .saldos-mini-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem;
+      text-align: center;
+    }
+
+    .saldos-mini-bar small {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .saldos-mini-bar strong {
+      font-size: 0.9rem;
+      color: var(--success);
+    }
+
+    .item-linea {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem;
+      margin-bottom: 0.55rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+    }
+
+    /* =====================================================================
+       PESTAÑA 3: FICHA DE PAGO EN ESPERA + CATÁLOGO EN CUADRITOS
+       ===================================================================== */
+    .ficha-espera-card {
+      background-color: var(--card);
+      border: 1.5px solid var(--accent);
+      border-radius: 12px;
+      padding: 0.95rem;
+      margin-bottom: 0.95rem;
+      box-shadow: 0 6px 20px rgba(2, 6, 23, 0.45);
+    }
+
+    .ficha-espera-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .ficha-pill-count {
+      background-color: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .espera-row {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.55rem 0.65rem;
+      margin-bottom: 0.45rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn-qty {
+      background-color: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-qty:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .grid-catalogo {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+    }
+
+    @media (min-width: 720px) {
+      .grid-catalogo {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .prod-card {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.45rem;
+      position: relative;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .prod-card.seleccionado {
+      border-color: var(--success);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+    }
+
+    .badge-en-ficha {
+      position: absolute;
+      top: 0.9rem;
+      right: 0.9rem;
+      background-color: var(--success);
+      color: #052e16;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .prod-img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: #0b1120;
+    }
+
+    .prod-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .prod-meta {
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .badge-rev12 {
+      display: inline-block;
+      background-color: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.1rem 0.4rem;
+      border-radius: 6px;
+      margin-top: 0.2rem;
+    }
+
+    .prod-price {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--success);
+    }
+
+    /* =====================================================================
+       MODALES
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.activo {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 600px;
+      background-color: var(--card);
+      border-top: 3px solid var(--accent);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      padding: 1rem 1.1rem 1.4rem;
+    }
+
+    .visor-body {
+      display: flex;
+      gap: 0.9rem;
+      align-items: center;
+      margin: 0.75rem 0;
+    }
+
+    .visor-foto {
+      width: 42%;
+      max-height: 185px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .modal-center {
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .ticket-paper {
+      background-color: #f8fafc;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 1rem;
+      margin: 0.75rem 0;
+      border: 1px dashed #64748b;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+
+    .ticket-header-box {
+      text-align: center;
+      border-bottom: 1px dashed #94a3b8;
+      padding-bottom: 0.55rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .ticket-total-row {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px dashed #94a3b8;
+      padding-top: 0.5rem;
+      margin-top: 0.5rem;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR LIMPIO -->
+  <header>
+    <div class="brand">PANEL DE VENDEDORAS ArenCross-shopstore</div>
+  </header>
+
+  <main class="container">
+    <!-- ===================================================================
+         PORTADA: CUADRÍCULA DE 15 CUADRITOS INDIVIDUALES
+         =================================================================== -->
+    <section id="vistaPortada">
+      <div class="grid-acceso" id="gridVendedoras"></div>
+    </section>
+
+    <!-- ===================================================================
+         PERFIL DE LA VENDEDORA (3 PESTAÑAS INTERNAS)
+         =================================================================== -->
+    <section id="vistaPerfil" class="oculto">
+      <!-- ENCABEZADO DE PERFIL CON SOPORTE WHATSAPP (+1 575 654 8307) -->
+      <div class="card" style="margin-bottom: 0.75rem;">
+        <div class="perfil-header">
+          <div>
+            <div class="perfil-titulo" id="perfilTitulo"></div>
+            <span class="badge-zona" id="perfilZonaBadge"></span>
+          </div>
+          <div class="perfil-acciones-top">
+            <a id="btnSoporteWa" class="btn btn-verde" href="https://wa.me/15756548307" target="_blank" rel="noopener">
+              Soporte WA
+            </a>
+            <button type="button" class="btn btn-sec" onclick="cerrarSesion()">Salir</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 PESTAÑAS INTERNAS -->
+      <div class="tabs-perfil">
+        <button type="button" class="tab-btn activa" id="tabBtn1" onclick="cambiarTab(1)">1. Mi Panel</button>
+        <button type="button" class="tab-btn" id="tabBtn2" onclick="cambiarTab(2)">2. Cobro</button>
+        <button type="button" class="tab-btn" id="tabBtn3" onclick="cambiarTab(3)">3. Catálogo</button>
+      </div>
+
+      <!-- =================================================================
+           PESTAÑA 1: 1. MI PANEL
+           ================================================================= -->
+      <div id="tabContenido1">
+        <div class="card">
+          <label class="field-label" for="inputNombrePerfil" style="margin-top: 0;">Tu nombre visible</label>
+          <div style="display: flex; gap: 0.5rem;">
+            <input class="input-std" type="text" id="inputNombrePerfil" placeholder="Escribe tu nombre visible" />
+            <button type="button" class="btn" onclick="guardarNombreDesdePerfil()">Guardar</button>
+          </div>
+          <p id="msgNombrePerfil" style="font-size: 0.78rem; color: var(--success); margin-top: 0.3rem;"></p>
+
+          <!-- KPIs -->
+          <div class="kpis-grid">
+            <div class="kpi-box info">
+              <small>Total vendido del mes (<span id="etiquetaMesActivo"></span>)</small>
+              <strong id="kpiTotalVendido">$0.00 MXN</strong>
+            </div>
+            <div class="kpi-box">
+              <small>Total del 10% del mes</small>
+              <strong id="kpiTotalComision">$0.00 MXN</strong>
+            </div>
+            <div class="kpi-box">
+              <small>Saldo disponible SPEI (10% sin límite)</small>
+              <strong id="kpiSaldoDisponible">$0.00 MXN</strong>
+            </div>
+            <div class="kpi-box warn">
+              <small>Pendiente por abonos</small>
+              <strong id="kpiSaldoPendiente">$0.00 MXN</strong>
+            </div>
+            <div class="kpi-box info" style="grid-column: span 2;">
+              <small>Regla de retiro SPEI</small>
+              <strong>Eliges el monto a retirar a partir de $500</strong>
+            </div>
+          </div>
+
+          <!-- BARRA Y BOTÓN DE RETIRO SPEI ($500+ MXN MONTO A ELEGIR) -->
+          <div class="barra-meta-wrap">
+            <div class="barra-meta-head">
+              <span>Progreso hacia mínimo SPEI ($500.00 MXN)</span>
+              <strong id="textoProgresoSpei">$0.00 / $500.00 MXN</strong>
+            </div>
+            <div class="barra-track">
+              <div class="barra-fill" id="barraFillSpei"></div>
+            </div>
+
+            <div id="bloquePreviewSpei" class="spei-preview oculto">
+              <strong>Saldo listo para retirar (eliges el monto desde $500.00 MXN):</strong>
+              <p id="textoPreviewSpei" style="margin-top: 0.25rem;"></p>
+            </div>
+
+            <button type="button" class="btn" id="btnRetiroSpei" style="width: 100%; margin-top: 0.75rem;" onclick="abrirModalRetiroSpei()">
+              Retirar SPEI ($500.00 MXN mínimo)
+            </button>
+            <p id="msgSpei" style="font-size: 0.8rem; margin-top: 0.4rem;"></p>
+          </div>
+
+          <!-- BOTONES INTERNOS: DEVOLUCIONES (12H) E HISTORIAL (90 DÍAS) Y PDF -->
+          <div class="modulos-bar">
+            <button type="button" class="btn btn-sec" onclick="toggleModuloInterno('moduloDevoluciones')">
+              Devoluciones (12h)
+            </button>
+            <button type="button" class="btn btn-sec" onclick="toggleModuloInterno('moduloHistorial')">
+              Historial (90 días) y PDF
+            </button>
+          </div>
+
+          <!-- MÓDULO INTERNO: DEVOLUCIONES (12H) -->
+          <div id="moduloDevoluciones" class="card oculto" style="background-color: var(--bg); margin-top: 0.85rem; margin-bottom: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+              <strong style="color: var(--accent); font-size: 0.92rem;">Devoluciones y Bloqueo de 12 Horas</strong>
+              <button type="button" class="btn btn-sec" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="toggleModuloInterno('moduloDevoluciones')">Cerrar</button>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 0.65rem;">
+              Toda devolución física requiere evidencia obligatoria (foto frente, foto atrás y video) y aprobación por WhatsApp (+1 575 654 8307). Al tocar <strong>Devolución</strong> en 2. Cobro, la talla queda en <strong>Revisión 12h</strong> hasta confirmar aquí su reingreso.
+            </p>
+            <div id="listaBloqueos12h"></div>
+          </div>
+
+          <!-- MÓDULO INTERNO: HISTORIAL (90 DÍAS) Y PDF -->
+          <div id="moduloHistorial" class="card oculto" style="background-color: var(--bg); margin-top: 0.85rem; margin-bottom: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem;">
+              <strong style="color: var(--accent); font-size: 0.92rem;">Historial (Hasta 90 días)</strong>
+              <div style="display: flex; gap: 0.4rem;">
+                <button type="button" id="btnDescargarPdfFinMes" class="btn" style="padding: 0.35rem 0.65rem; font-size: 0.78rem;" onclick="exportarPdfFinDeMes()">Descargar PDF fin de mes</button>
+                <button type="button" class="btn btn-sec" style="padding: 0.35rem 0.6rem; font-size: 0.78rem;" onclick="toggleModuloInterno('moduloHistorial')">Cerrar</button>
+              </div>
+            </div>
+            <p id="msgPdfFinMes" style="font-size: 0.76rem; color: var(--muted); margin-bottom: 0.4rem;"></p>
+            <p id="msgEnvioAdminCierre" style="font-size: 0.76rem; color: var(--success); margin-bottom: 0.4rem;"></p>
+
+            <label class="field-label" for="filtroDiasHistorial">Periodo de consulta</label>
+            <select class="select-std" id="filtroDiasHistorial" onchange="renderHistorial()">
+              <option value="7">Últimos 7 días</option>
+              <option value="14">Últimos 14 días</option>
+              <option value="21">Últimos 21 días</option>
+              <option value="30">Últimos 30 días</option>
+              <option value="90" selected>Últimos 90 días (3 meses)</option>
+            </select>
+
+            <div id="resumenHistorialBox" style="margin-top: 0.65rem; font-size: 0.82rem; color: var(--text);"></div>
+            <div id="listaHistorialVentas" style="margin-top: 0.65rem;"></div>
+
+            <strong style="display: block; margin-top: 0.85rem; font-size: 0.86rem; color: var(--success);">
+              Retiros SPEI liquidados
+            </strong>
+            <div id="listaHistorialSpei" style="margin-top: 0.45rem;"></div>
+          </div>
+        </div>
+
+        <!-- POLÍTICAS DE PRIVACIDAD Y REGLAS DE ARENCROSS-SHOPSTORE -->
+        <div class="card">
+          <strong style="display: block; font-size: 0.94rem; color: var(--accent); margin-bottom: 0.6rem;">
+            Políticas de Privacidad y Reglas de ArenCross-shopstore
+          </strong>
+          <ul class="politicas-lista">
+            <li>
+              <strong>1. Privacidad y uso de datos:</strong> Tu código, contraseña, registro de ventas, abonos y comisiones son privados y de uso exclusivo para tu operación en ArenCross-shopstore.
+            </li>
+            <li>
+              <strong>2. Comisión del 10%:</strong> Recibes el 10% sobre tus ventas confirmadas. En ventas a parcialidades, tu 10% se libera progresivamente conforme se confirman y liquidan los abonos.
+            </li>
+            <li>
+              <strong>3. Local (1–5) vs Nacional (6–15):</strong> Las vendedoras Locales (1–5) operan con Contado/Efectivo y A Pagos (1, 2 o 3 parcialidades). Las vendedoras Nacionales (6–15) operan únicamente con Efectivo y Tarjeta en pago único.
+            </li>
+            <li>
+              <strong>4. Retiro SPEI (mínimo $500 MXN, monto a elegir sin límite):</strong> Al acumular $500.00 MXN o más de tu 10% disponible, puedes elegir exactamente qué monto retirar (desde $500.00 MXN hasta el total de tu saldo disponible) ingresando nombre completo del titular, cuenta SPEI o tarjeta de débito y número de teléfono. Se envía el aviso a WhatsApp (+1 575 654 8307), se guarda el registro en tu historial y se descuenta el monto retirado de tu saldo disponible.
+            </li>
+            <li>
+              <strong>5. Devoluciones y bloqueo de 12 horas:</strong> Toda devolución física requiere evidencia obligatoria (foto frente, foto atrás y video) y aprobación previa por WhatsApp (+1 575 654 8307). Al marcar devolución se anula el 10% de comisión y la talla se bloquea en Revisión 12h hasta confirmar su reingreso.
+            </li>
+            <li>
+              <strong>6. Cierre mensual automático y respaldo de 90 días:</strong> Al terminar cada mes se genera automáticamente el reporte PDF del cierre mensual, se guarda en el historial y los saldos mensuales vuelven a $0.00 MXN para iniciar el nuevo mes.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           PESTAÑA 2: 2. COBRO
+           ================================================================= -->
+      <div id="tabContenido2" class="oculto">
+        <!-- NOMBRE Y CÓDIGO -->
+        <div class="card" style="padding: 0.75rem 1rem; margin-bottom: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+            <div>
+              <small style="color: var(--muted); font-size: 0.73rem;">Vendedora activa</small>
+              <div style="font-size: 1rem; font-weight: 800; color: var(--text);" id="cobroHeaderNombre"></div>
+            </div>
+            <span class="badge-zona" id="cobroHeaderCodigo"></span>
+          </div>
+        </div>
+
+        <!-- LISTA GUARDADA DE PRODUCTOS VENDIDOS + BOTONES VERDE / ROJO / GRIS -->
+        <div class="card" style="margin-bottom: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.65rem;">
+            <strong style="font-size: 0.95rem; color: var(--accent);">Productos vendidos</strong>
+            <div style="display: flex; align-items: center; gap: 0.45rem;">
+              <span style="font-size: 0.74rem; color: var(--muted);" id="contadorListaVendidos">0 productos</span>
+              <button type="button" class="btn" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;" onclick="cambiarTab(3)">+ Nueva venta</button>
+            </div>
+          </div>
+          <p id="msgListaVendidos" style="font-size: 0.78rem; margin-bottom: 0.5rem; color: var(--accent);"></p>
+          <div id="contenedorListaVendidos"></div>
+        </div>
+
+        <!-- SALDOS / CUENTA DE LA VENDEDORA -->
+        <div class="card">
+          <div class="saldos-mini-bar">
+            <div>
+              <small>Total vendido (mes)</small>
+              <strong style="color: var(--accent);" id="cobroResumenVendido">$0.00</strong>
+            </div>
+            <div>
+              <small>Total del 10% (mes)</small>
+              <strong id="cobroResumenComision">$0.00</strong>
+            </div>
+            <div>
+              <small>Saldo SPEI</small>
+              <strong id="cobroResumenDisponible">$0.00</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           PESTAÑA 3: 3. CATÁLOGO + FICHA DE PAGO EN ESPERA + TICKET
+           ================================================================= -->
+      <div id="tabContenido3" class="oculto">
+        <!-- FICHA DE PAGO EN ESPERA -->
+        <div class="ficha-espera-card" id="bloqueFichaEspera">
+          <div class="ficha-espera-header">
+            <div>
+              <strong style="font-size: 0.96rem; color: var(--accent);">Ficha de pago en espera</strong>
+              <div style="font-size: 0.74rem; color: var(--muted);">Selecciona varios productos en el catálogo antes de confirmar</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+              <span class="ficha-pill-count" id="fichaContadorPzas">0 prendas</span>
+              <button type="button" class="btn btn-sec" style="padding: 0.3rem 0.55rem; font-size: 0.74rem;" onclick="limpiarCuenta()">Vaciar</button>
+            </div>
+          </div>
+
+          <div id="listaFichaEspera"></div>
+
+          <div id="fichaControlesCierre" class="oculto" style="margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid var(--border);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <div>
+                <span style="font-size: 0.85rem; color: var(--muted);">Total de la ficha:</span>
+                <div style="font-size: 0.75rem; color: var(--accent);" id="fichaComisionPreview">Tu 10%: $0.00 MXN</div>
+              </div>
+              <strong id="totalFichaEsperaTexto" style="font-size: 1.18rem; color: var(--success);">$0.00 MXN</strong>
+            </div>
+
+            <label class="field-label" for="selectMetodoPago" style="margin-top: 0.35rem;">Método de pago</label>
+            <select class="select-std" id="selectMetodoPago" onchange="onCambioMetodoPago()"></select>
+
+            <div id="bloqueParcialidades" class="oculto">
+              <label class="field-label" for="selectNumParcialidades">Parcialidades (Locales 1–5)</label>
+              <select class="select-std" id="selectNumParcialidades">
+                <option value="1">1 pago (Liquidado hoy)</option>
+                <option value="2">2 parcialidades (Abono 1/2 hoy)</option>
+                <option value="3">3 parcialidades (Abono 1/3 hoy)</option>
+              </select>
+            </div>
+
+            <button type="button" id="btnConfirmarVenta" class="btn btn-verde" style="width: 100%; margin-top: 0.75rem; font-size: 0.9rem;" onclick="confirmarVenta()">
+              Confirmar venta y generar ticket
+            </button>
+          </div>
+          <p id="msgVenta" style="font-size: 0.8rem; margin-top: 0.45rem;"></p>
+        </div>
+
+        <!-- BUSCADOR, FILTRO Y CUADRITOS DEL CATÁLOGO -->
+        <div class="card">
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <input class="input-std" style="flex: 1; min-width: 150px;" type="text" id="buscadorCatalogo" placeholder="Buscar producto..." oninput="renderCatalogo()" />
+            <select class="select-std" style="width: auto; min-width: 145px;" id="filtroCatCatalogo" onchange="renderCatalogo()">
+              <option value="TODOS">Todas las categorías</option>
+            </select>
+          </div>
+
+          <div class="grid-catalogo" id="gridCatalogoProductos"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VISOR DE MEDIA PANTALLA PARA ELEGIR TALLA Y AGREGAR A LA FICHA EN ESPERA -->
+  <div class="modal-backdrop" id="visorBackdrop" onclick="cerrarVisorFondo(event)">
+    <div class="modal-sheet">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <strong style="color: var(--accent);">Detalle del producto</strong>
+        <button type="button" class="btn btn-sec" style="padding: 0.35rem 0.65rem; font-size: 0.78rem;" onclick="cerrarVisor()">Cerrar</button>
+      </div>
+      <div class="visor-body">
+        <img id="visorImg" class="visor-foto" src="" alt="Producto" />
+        <div style="flex: 1;">
+          <strong id="visorNombre" style="display: block; font-size: 0.98rem;"></strong>
+          <small id="visorDetalle" style="display: block; color: var(--muted); margin: 0.25rem 0 0.55rem;"></small>
+          <label class="field-label" for="visorSelectTalla" style="margin-top: 0;">Elige talla disponible</label>
+          <select class="select-std" id="visorSelectTalla"></select>
+        </div>
+      </div>
+      <button type="button" class="btn" style="width: 100%;" onclick="sumarProductoDesdeVisor()">
+        Agregar a la ficha en espera
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL DE RETIRO SPEI (MÍNIMO $500 MXN, MONTO A ELEGIR SIN LÍMITE MÁXIMO) -->
+  <div class="modal-backdrop modal-center" id="modalRetiroBackdrop" onclick="cerrarModalRetiroFondo(event)">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+        <strong style="color: var(--success); font-size: 0.98rem;">Solicitar Retiro SPEI</strong>
+        <button type="button" class="btn btn-sec" style="padding: 0.3rem 0.6rem; font-size: 0.76rem;" onclick="cerrarModalRetiro()">Cerrar</button>
+      </div>
+      <p id="retiroMontoResumen" style="font-size: 0.84rem; color: var(--accent); font-weight: 700; margin-bottom: 0.5rem;"></p>
+
+      <label class="field-label" for="retiroMontoElegido" style="margin-top: 0.3rem;">Monto a retirar (Mínimo $500.00 MXN)</label>
+      <div style="display: flex; gap: 0.45rem;">
+        <input class="input-std" type="number" step="0.01" min="500" id="retiroMontoElegido" placeholder="Ej. 500.00" />
+        <button type="button" class="btn btn-sec" style="white-space: nowrap; font-size: 0.76rem;" onclick="seleccionarMontoTotalSpei()">Retirar todo</button>
+      </div>
+
+      <label class="field-label" for="retiroNombreTitular">Nombre completo del titular</label>
+      <input class="input-std" type="text" id="retiroNombreTitular" placeholder="Ej. María Fernanda López Ruiz" />
+
+      <label class="field-label" for="retiroCuentaDestino">Cuenta SPEI (CLABE 18 dígitos) o tarjeta de débito</label>
+      <input class="input-std" type="text" id="retiroCuentaDestino" placeholder="Ej. 012180015678901234 o 41523133..." />
+
+      <label class="field-label" for="retiroTelefono">Número de teléfono</label>
+      <input class="input-std" type="tel" id="retiroTelefono" placeholder="Ej. 5512345678" />
+
+      <p id="retiroErrorMsg" class="msg-error" style="margin-top: 0.45rem;"></p>
+
+      <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem;">
+        <button type="button" id="btnConfirmarEnvioSpei" class="btn btn-verde" style="flex: 1;" onclick="confirmarEnvioRetiroSpei()">
+          Enviar por WhatsApp y confirmar retiro
+        </button>
+        <button type="button" class="btn btn-sec" onclick="cerrarModalRetiro()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE TICKET DE VENTA AUTOMÁTICO (WHATSAPP / PDF) -->
+  <div class="modal-backdrop modal-center" id="modalTicketBackdrop" onclick="cerrarModalTicketFondo(event)">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <strong style="color: var(--success); font-size: 0.98rem;">✓ Venta confirmada · Ticket listo</strong>
+        <button type="button" class="btn btn-sec" style="padding: 0.3rem 0.6rem; font-size: 0.76rem;" onclick="cerrarModalTicket()">Cerrar</button>
+      </div>
+
+      <div class="ticket-paper" id="ticketVisualContenido"></div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <a id="btnTicketWhatsapp" class="btn btn-verde" style="width: 100%;" href="#" target="_blank" rel="noopener">
+          Enviar Ticket por WhatsApp
+        </a>
+        <button type="button" class="btn" style="width: 100%;" onclick="imprimirTicketPDF()">
+          Imprimir / Guardar Ticket PDF
+        </button>
+        <button type="button" class="btn btn-sec" style="width: 100%;" onclick="irACobroDesdeTicket()">
+          Ver listado en 2. Cobro
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PARA MODIFICAR NOMBRE DESDE LA PORTADA VALIDANDO CONTRASEÑA -->
+  <div class="modal-backdrop modal-center" id="modalNombreBackdrop" onclick="cerrarModalNombreFondo(event)">
+    <div class="modal-box">
+      <strong style="display: block; color: var(--accent); margin-bottom: 0.5rem;" id="modalNombreTitulo">Editar nombre</strong>
+      <label class="field-label" for="modalInputNuevoNombre">Nuevo nombre visible</label>
+      <input class="input-std" type="text" id="modalInputNuevoNombre" placeholder="Ej. Valeria" />
+      <label class="field-label" for="modalInputClaveConfirm">Confirma tu contraseña</label>
+      <div class="pass-wrap">
+        <input type="password" id="modalInputClaveConfirm" placeholder="Tu contraseña" />
+        <button type="button" class="btn-ojito" onclick="togglePassInput('modalInputClaveConfirm', this)">👁</button>
+      </div>
+      <p id="modalNombreError" class="msg-error" style="margin-top: 0.4rem;"></p>
+      <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem;">
+        <button type="button" class="btn" style="flex: 1;" onclick="confirmarCambioNombrePortada()">Guardar</button>
+        <button type="button" class="btn btn-sec" onclick="cerrarModalNombre()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const NOVENTA_DIAS_MS = 90 * 24 * 60 * 60 * 1000;
+    const DOCE_HORAS_MS = 12 * 60 * 60 * 1000;
+    const ADMIN_WHATSAPP = "15756548307";
+
+    const CREDENCIALES_FIJAS = [
+      { id: "usuario1", num: 1, codigo: "AREN-7492", tipo: "LOCAL", clave: "Aren9421", nombreDefault: "Vendedora 1" },
+      { id: "usuario2", num: 2, codigo: "CRSS-3815", tipo: "LOCAL", clave: "Rosa7384", nombreDefault: "Vendedora 2" },
+      { id: "usuario3", num: 3, codigo: "MLLA-5192", tipo: "LOCAL", clave: "Malla5192", nombreDefault: "Vendedora 3" },
+      { id: "usuario4", num: 4, codigo: "TNIS-8640", tipo: "LOCAL", clave: "Tenis8640", nombreDefault: "Vendedora 4" },
+      { id: "usuario5", num: 5, codigo: "SHOP-3075", tipo: "LOCAL", clave: "Shop3075", nombreDefault: "Vendedora 5" },
+      { id: "usuario6", num: 6, codigo: "TND-8049", tipo: "NACIONAL", clave: "Vende6218", nombreDefault: "Vendedora 6" },
+      { id: "usuario7", num: 7, codigo: "EST-2953", tipo: "NACIONAL", clave: "Moda4953", nombreDefault: "Vendedora 7" },
+      { id: "usuario8", num: 8, codigo: "MODA-7729", tipo: "NACIONAL", clave: "Estilo7729", nombreDefault: "Vendedora 8" },
+      { id: "usuario9", num: 9, codigo: "TRND-1846", tipo: "NACIONAL", clave: "Trend1846", nombreDefault: "Vendedora 9" },
+      { id: "usuario10", num: 10, codigo: "VIP-9302", tipo: "NACIONAL", clave: "Vip9302", nombreDefault: "Vendedora 10" },
+      { id: "usuario11", num: 11, codigo: "LUZ-6581", tipo: "NACIONAL", clave: "Luz6581", nombreDefault: "Vendedora 11" },
+      { id: "usuario12", num: 12, codigo: "PAZ-2497", tipo: "NACIONAL", clave: "Paz2497", nombreDefault: "Vendedora 12" },
+      { id: "usuario13", num: 13, codigo: "SOL-8134", tipo: "NACIONAL", clave: "Sol8134", nombreDefault: "Vendedora 13" },
+      { id: "usuario14", num: 14, codigo: "MAR-5760", tipo: "NACIONAL", clave: "Mar5760", nombreDefault: "Vendedora 14" },
+      { id: "usuario15", num: 15, codigo: "TOP-3918", tipo: "NACIONAL", clave: "Top3918", nombreDefault: "Vendedora 15" }
+    ];
+
+    function obtenerClaveMes(ts = Date.now()) {
+      const d = new Date(ts);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function crearMapaUsuarios() {
+      const mesActual = obtenerClaveMes();
+      const mapa = {};
+      CREDENCIALES_FIJAS.forEach((c) => {
+        mapa[c.id] = {
+          id: c.id,
+          num: c.num,
+          codigo: c.codigo,
+          tipo: c.tipo,
+          clave: c.clave,
+          nombreVisible: c.nombreDefault,
+          mesActivo: mesActual,
+          ventas: [],
+          productosVendidos: [],
+          retiros: [],
+          cierresMensuales: []
+        };
+      });
+      return mapa;
+    }
+
+    let state = {
+      usuarioActivoId: null,
+      usuarios: crearMapaUsuarios(),
+      productos: [],
+      cuenta: [],
+      productoVisorId: null,
+      usuarioEditandoPortadaId: null,
+      ultimoTicket: null,
+      procesandoVenta: false,
+      procesandoRetiro: false
+    };
+
+    let db = null;
+    let auth = null;
+    let usuarioAutenticadoFirebase = null;
+
+    function limpiarExpirados(user) {
+      const limite = Date.now() - NOVENTA_DIAS_MS;
+      user.ventas = (user.ventas || []).filter((v) => !v.timestamp || v.timestamp >= limite);
+      user.productosVendidos = (user.productosVendidos || []).filter((p) => !p.timestamp || p.timestamp >= limite);
+      user.retiros = (user.retiros || []).filter((r) => !r.timestamp || r.timestamp >= limite);
+    }
+
+    function guardarRespaldoLocal() {
+      Object.values(state.usuarios).forEach(limpiarExpirados);
+      try {
+        localStorage.setItem(
+          "arencross_vendedoras_v1",
+          JSON.stringify({
+            usuarios: state.usuarios,
+            productos: state.productos
+          })
+        );
+      } catch (_) {}
+    }
+
+    function cargarRespaldoLocal() {
+      try {
+        const raw = localStorage.getItem("arencross_vendedoras_v1");
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.productos)) {
+          state.productos = data.productos;
+        }
+        if (data.usuarios) {
+          CREDENCIALES_FIJAS.forEach((c) => {
+            const saved = data.usuarios[c.id];
+            if (saved) {
+              state.usuarios[c.id] = {
+                ...state.usuarios[c.id],
+                nombreVisible: saved.nombreVisible || c.nombreDefault,
+                mesActivo: saved.mesActivo || obtenerClaveMes(),
+                ventas: saved.ventas || [],
+                productosVendidos: saved.productosVendidos || [],
+                retiros: saved.retiros || [],
+                cierresMensuales: saved.cierresMensuales || [],
+                clave: c.clave,
+                codigo: c.codigo,
+                tipo: c.tipo
+              };
+              limpiarExpirados(state.usuarios[c.id]);
+            }
+          });
+        }
+      } catch (_) {}
+    }
+
+    cargarRespaldoLocal();
+
+    function normalizarProductoFirestore(docSnap) {
+      const d = docSnap.data() || {};
+      let tallasObj = {};
+      if (d.tallas && typeof d.tallas === "object" && !Array.isArray(d.tallas)) {
+        Object.entries(d.tallas).forEach(([t, cant]) => {
+          tallasObj[t] = Math.max(0, Number(cant || 0));
+        });
+      } else if (Array.isArray(d.tallas)) {
+        d.tallas.forEach((t) => {
+          if (typeof t === "string") tallasObj[t] = 1;
+          else if (t && t.talla) tallasObj[t.talla] = Math.max(0, Number(t.cantidad ?? t.stock ?? 1));
+        });
+      } else if (typeof d.stock === "number") {
+        tallasObj = { UNI: Math.max(0, Number(d.stock)) };
+      }
+
+      return {
+        id: docSnap.id,
+        nombre: d.nombre || d.titulo || "Producto",
+        categoria: d.categoria || d.tipo || "Tienda",
+        precio: Number(d.precio ?? d.precioVenta ?? 0),
+        imagen: d.imagen || d.foto || d.img || "",
+        tallas: tallasObj,
+        bloqueos12h: d.bloqueos12h && typeof d.bloqueos12h === "object" ? d.bloqueos12h : {}
+      };
+    }
+
+    async function inicializarFirebase() {
+      try {
+        const configGlobal = typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null;
+        if (!configGlobal) return;
+        const app = initializeApp(configGlobal);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          usuarioAutenticadoFirebase = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          usuarioAutenticadoFirebase = cred.user;
+        }
+
+        const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        const colRef = collection(db, "artifacts", appId, "public", "data", "productos");
+
+        onSnapshot(
+          colRef,
+          (snap) => {
+            const lista = [];
+            snap.forEach((docSnap) => {
+              lista.push(normalizarProductoFirestore(docSnap));
+            });
+            state.productos = lista;
+            guardarRespaldoLocal();
+            if (state.usuarioActivoId) {
+              renderCatalogo();
+              renderModuloDevoluciones();
+            }
+          },
+          () => {}
+        );
+      } catch (_) {}
+    }
+
+    inicializarFirebase();
+
+    async function sincronizarUsuarioCloud(user) {
+      if (!db || !usuarioAutenticadoFirebase || !user) return;
+      try {
+        const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        const ref = doc(db, "artifacts", appId, "public", "data", "vendedoras", user.id);
+        await setDoc(
+          ref,
+          {
+            id: user.id,
+            codigo: user.codigo,
+            tipo: user.tipo,
+            nombreVisible: user.nombreVisible,
+            mesActivo: user.mesActivo,
+            ventas: user.ventas || [],
+            productosVendidos: user.productosVendidos || [],
+            retiros: user.retiros || [],
+            cierresMensuales: user.cierresMensuales || []
+          },
+          { merge: true }
+        );
+      } catch (_) {}
+    }
+
+    async function cargarUsuarioCloudSiExiste(user) {
+      if (!db || !usuarioAutenticadoFirebase || !user) return;
+      try {
+        const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        const ref = doc(db, "artifacts", appId, "public", "data", "vendedoras", user.id);
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const remote = snap.data();
+          user.nombreVisible = remote.nombreVisible || user.nombreVisible;
+          user.mesActivo = remote.mesActivo || user.mesActivo;
+          if (Array.isArray(remote.ventas) && remote.ventas.length > 0) user.ventas = remote.ventas;
+          if (Array.isArray(remote.productosVendidos) && remote.productosVendidos.length > 0) {
+            user.productosVendidos = remote.productosVendidos;
+          }
+          if (Array.isArray(remote.retiros) && remote.retiros.length > 0) user.retiros = remote.retiros;
+          if (Array.isArray(remote.cierresMensuales) && remote.cierresMensuales.length > 0) {
+            user.cierresMensuales = remote.cierresMensuales;
+          }
+          limpiarExpirados(user);
+          guardarRespaldoLocal();
+        }
+      } catch (_) {}
+    }
+
+    async function descontarStockCloud(prod) {
+      if (!db || !usuarioAutenticadoFirebase || !prod) return;
+      try {
+        const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        const ref = doc(db, "artifacts", appId, "public", "data", "productos", prod.id);
+        await setDoc(ref, { tallas: prod.tallas, bloqueos12h: prod.bloqueos12h || {} }, { merge: true });
+      } catch (_) {}
+    }
+
+    // =====================================================================
+    // CIERRE MENSUAL AUTOMÁTICO A FIN DE MES CON PDF Y REINICIO A $0.00
+    // =====================================================================
+    function generarPDFCierreMensual(user, resumenCierre) {
+      const win = window.open("", "_blank");
+      if (!win) return;
+
+      const rowsV = (resumenCierre.productos || [])
+        .map(
+          (p) => `
+          <tr>
+            <td>${p.folioVenta}</td>
+            <td>${p.fecha}</td>
+            <td>${p.nombre} (Talla ${p.talla}) x${Number(p.cantidad || 1)}</td>
+            <td>${p.metodo}</td>
+            <td>$${Number(p.precio).toFixed(2)}</td>
+            <td>$${Number(p.comision).toFixed(2)}</td>
+            <td>${p.estado}</td>
+          </tr>`
+        )
+        .join("");
+
+      const rowsR = (resumenCierre.retiros || [])
+        .map(
+          (r) => `
+          <tr>
+            <td>${r.id}</td>
+            <td>${r.fecha}</td>
+            <td>${r.titular || "-"} / ${r.cuenta || "-"} / ${r.telefono || "-"}</td>
+            <td>$${Number(r.monto).toFixed(2)} MXN</td>
+            <td>${r.estado}</td>
+          </tr>`
+        )
+        .join("");
+
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Cierre Mensual ${resumenCierre.mes} - ${user.nombreVisible}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 20px; color: #0f172a; }
+            h1 { border-bottom: 3px solid #0284c7; padding-bottom: 6px; font-size: 18px; }
+            p { font-size: 13px; margin: 4px 0; }
+            table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
+            th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+            th { background: #0f172a; color: #fff; }
+          </style>
+        </head>
+        <body>
+          <h1>ArenCross-shopstore · Cierre Mensual Automático (${resumenCierre.mes})</h1>
+          <p><strong>Vendedora:</strong> ${user.nombreVisible} (${user.codigo} · ${user.tipo})</p>
+          <p><strong>Fecha de cierre:</strong> ${resumenCierre.fechaCierre}</p>
+          <p><strong>Total Vendido del Mes:</strong> $${Number(resumenCierre.totalVendido).toFixed(2)} MXN · <strong>Total 10%:</strong> $${Number(resumenCierre.totalComision).toFixed(2)} MXN</p>
+
+          <h3>Productos Vendidos en ${resumenCierre.mes}</h3>
+          <table>
+            <thead>
+              <tr><th>Folio</th><th>Fecha</th><th>Producto y Talla</th><th>Pago</th><th>Precio</th><th>10%</th><th>Estado</th></tr>
+            </thead>
+            <tbody>${rowsV || '<tr><td colspan="7">Sin ventas registradas en este mes.</td></tr>'}</tbody>
+          </table>
+
+          <h3>Retiros SPEI del Mes</h3>
+          <table>
+            <thead>
+              <tr><th>Folio SPEI</th><th>Fecha</th><th>Titular / Cuenta / Teléfono</th><th>Monto</th><th>Estado</th></tr>
+            </thead>
+            <tbody>${rowsR || '<tr><td colspan="5">Sin retiros SPEI en este mes.</td></tr>'}</tbody>
+          </table>
+          <script>window.onload = function() { window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    async function enviarCierreAutomaticoAdmin(user, registroCierre) {
+      const totalRetirado = (registroCierre.retiros || []).reduce(
+        (acc, r) => acc + Number(r.monto || 0),
+        0
+      );
+
+      const detalleVentas = (registroCierre.productos || [])
+        .map(
+          (p) =>
+            `- ${p.folioVenta} | ${p.nombre} (Talla ${p.talla}) x${Number(p.cantidad || 1)} | $${Number(p.precio).toFixed(2)} MXN | 10%: $${Number(p.comision).toFixed(2)} MXN | ${p.estado}`
+        )
+        .join("\n");
+
+      const resumenTexto =
+        `📊 *CIERRE MENSUAL AUTOMÁTICO ARENCROSS-SHOPSTORE (${registroCierre.mes})*\n` +
+        `• Vendedora: ${user.nombreVisible} (${user.codigo} · ${user.tipo})\n` +
+        `• Fecha cierre: ${registroCierre.fechaCierre}\n` +
+        `• Total vendido: $${Number(registroCierre.totalVendido).toFixed(2)} MXN\n` +
+        `• Total 10% comisión: $${Number(registroCierre.totalComision).toFixed(2)} MXN\n` +
+        `• Total retiros SPEI: $${Number(totalRetirado).toFixed(2)} MXN\n` +
+        (detalleVentas ? `\n*Detalle de ventas:*\n${detalleVentas}` : `\n*Detalle de ventas:* Sin ventas en el mes.`);
+
+      if (db && usuarioAutenticadoFirebase) {
+        try {
+          const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+          const cierreDocRef = doc(db, "artifacts", appId, "public", "data", "cierres_mensuales", registroCierre.id);
+          await setDoc(
+            cierreDocRef,
+            {
+              ...registroCierre,
+              vendedoraId: user.id,
+              vendedoraNombre: user.nombreVisible,
+              vendedoraCodigo: user.codigo,
+              vendedoraTipo: user.tipo,
+              totalRetirado: Number(totalRetirado.toFixed(2)),
+              adminWhatsapp: ADMIN_WHATSAPP,
+              resumenTexto,
+              enviadoAdminAutomatico: true
+            },
+            { merge: true }
+          );
+        } catch (_) {}
+      }
+
+      const waUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(resumenTexto)}`;
+      const popup = window.open(waUrl, "_blank", "noopener,noreferrer");
+      if (!popup) {
+        const link = document.createElement("a");
+        link.href = waUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+
+      const avisoEl = document.getElementById("msgEnvioAdminCierre");
+      if (avisoEl) {
+        avisoEl.textContent = `✓ Cierre mensual (${registroCierre.mes}) enviado automáticamente al administrador (+1 575 654 8307) y guardado en cierres_mensuales.`;
+      }
+    }
+
+    async function verificarCierreMensualAutomatico(user) {
+      if (!user) return;
+      const mesHoy = obtenerClaveMes();
+      if (!user.mesActivo) {
+        user.mesActivo = mesHoy;
+        guardarRespaldoLocal();
+        await sincronizarUsuarioCloud(user);
+        return;
+      }
+
+      if (user.mesActivo !== mesHoy) {
+        const mesCerrado = user.mesActivo;
+        const m = calcularMetricasUsuario(user);
+
+        const productosDelMes = (user.productosVendidos || []).filter(
+          (p) => !p.mes || p.mes === mesCerrado
+        );
+        const retirosDelMes = (user.retiros || []).filter(
+          (r) => !r.mes || r.mes === mesCerrado
+        );
+
+        const registroCierre = {
+          id: `CIERRE-${mesCerrado}-${Date.now()}`,
+          mes: mesCerrado,
+          fechaCierre: new Date().toLocaleString("es-MX"),
+          totalVendido: m.totalVendido,
+          totalComision: m.totalComisionGanada,
+          productos: productosDelMes,
+          retiros: retirosDelMes
+        };
+
+        user.cierresMensuales = user.cierresMensuales || [];
+        user.cierresMensuales.unshift(registroCierre);
+
+        // Reiniciar mes activo a $0.00 MXN para el nuevo mes
+        user.mesActivo = mesHoy;
+        user.ventas = [];
+        user.productosVendidos = [];
+        user.retiros = [];
+
+        guardarRespaldoLocal();
+        await sincronizarUsuarioCloud(user);
+        generarPDFCierreMensual(user, registroCierre);
+        await enviarCierreAutomaticoAdmin(user, registroCierre);
+      }
+    }
+
+    // =====================================================================
+    // PORTADA Y ACCESO
+    // =====================================================================
+    window.togglePassInput = function (inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      if (inp.type === "password") {
+        inp.type = "text";
+        btn.textContent = "🙈";
+      } else {
+        inp.type = "password";
+        btn.textContent = "👁";
+      }
+    };
+
+    function renderPortada() {
+      const grid = document.getElementById("gridVendedoras");
+      grid.innerHTML = "";
+      CREDENCIALES_FIJAS.forEach((c) => {
+        const u = state.usuarios[c.id];
+        const card = document.createElement("div");
+        card.className = "cuadro-vendedora";
+        card.innerHTML = `
+          <div class="cuadro-top">
+            <span>#${c.num} · ${c.codigo}</span>
+            <span class="badge-zona">${c.tipo === "LOCAL" ? "Local 1–5" : "Nac 6–15"}</span>
+          </div>
+          <div class="cuadro-nombre-row">
+            <div class="cuadro-nombre" title="${u.nombreVisible}">${u.nombreVisible}</div>
+            <button type="button" class="btn-edit-mini" onclick="abrirModalNombre('${c.id}')">✏️ Nombre</button>
+          </div>
+          <div class="pass-wrap">
+            <input type="password" id="pass_${c.id}" placeholder="Contraseña" onkeydown="if(event.key==='Enter') intentarEntrar('${c.id}')" />
+            <button type="button" class="btn-ojito" onclick="togglePassInput('pass_${c.id}', this)">👁</button>
+          </div>
+          <button type="button" class="btn" style="width: 100%;" onclick="intentarEntrar('${c.id}')">Entrar</button>
+          <div class="msg-error" id="err_${c.id}"></div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    window.intentarEntrar = async function (userId) {
+      const fija = CREDENCIALES_FIJAS.find((c) => c.id === userId);
+      const inp = document.getElementById(`pass_${userId}`);
+      const err = document.getElementById(`err_${userId}`);
+      if (!fija || !inp) return;
+
+      const escrita = inp.value.trim().toLowerCase();
+      const esperada = fija.clave.toLowerCase();
+
+      if (!escrita || escrita !== esperada) {
+        err.textContent = "Contraseña incorrecta";
+        return;
+      }
+
+      err.textContent = "";
+      inp.value = "";
+      state.usuarioActivoId = userId;
+      state.cuenta = [];
+
+      await cargarUsuarioCloudSiExiste(state.usuarios[userId]);
+      await verificarCierreMensualAutomatico(state.usuarios[userId]);
+
+      document.getElementById("vistaPortada").classList.add("oculto");
+      document.getElementById("vistaPerfil").classList.remove("oculto");
+      cambiarTab(1);
+      renderPerfilCompleto();
+    };
+
+    window.cerrarSesion = function () {
+      state.usuarioActivoId = null;
+      state.cuenta = [];
+      document.getElementById("vistaPerfil").classList.add("oculto");
+      document.getElementById("vistaPortada").classList.remove("oculto");
+      renderPortada();
+    };
+
+    window.abrirModalNombre = function (userId) {
+      const u = state.usuarios[userId];
+      if (!u) return;
+      state.usuarioEditandoPortadaId = userId;
+      document.getElementById("modalNombreTitulo").textContent = `Editar nombre (#${u.num} · ${u.codigo})`;
+      document.getElementById("modalInputNuevoNombre").value = u.nombreVisible;
+      document.getElementById("modalInputClaveConfirm").value = "";
+      document.getElementById("modalNombreError").textContent = "";
+      document.getElementById("modalNombreBackdrop").classList.add("activo");
+    };
+
+    window.cerrarModalNombre = function () {
+      state.usuarioEditandoPortadaId = null;
+      document.getElementById("modalNombreBackdrop").classList.remove("activo");
+    };
+
+    window.cerrarModalNombreFondo = function (ev) {
+      if (ev.target.id === "modalNombreBackdrop") cerrarModalNombre();
+    };
+
+    window.confirmarCambioNombrePortada = async function () {
+      const userId = state.usuarioEditandoPortadaId;
+      const fija = CREDENCIALES_FIJAS.find((c) => c.id === userId);
+      if (!fija) return;
+
+      const nuevoNombre = document.getElementById("modalInputNuevoNombre").value.trim();
+      const clave = document.getElementById("modalInputClaveConfirm").value.trim().toLowerCase();
+      const err = document.getElementById("modalNombreError");
+
+      if (!nuevoNombre) {
+        err.textContent = "Escribe un nombre válido.";
+        return;
+      }
+      if (clave !== fija.clave.toLowerCase()) {
+        err.textContent = "Contraseña incorrecta para cambiar el nombre.";
+        return;
+      }
+
+      state.usuarios[userId].nombreVisible = nuevoNombre;
+      guardarRespaldoLocal();
+      await sincronizarUsuarioCloud(state.usuarios[userId]);
+      cerrarModalNombre();
+      renderPortada();
+    };
+
+    // =====================================================================
+    // PESTAÑAS INTERNAS Y MÓDULOS DESPLEGABLES
+    // =====================================================================
+    window.cambiarTab = function (numTab) {
+      [1, 2, 3].forEach((n) => {
+        document.getElementById(`tabBtn${n}`).classList.toggle("activa", n === numTab);
+        document.getElementById(`tabContenido${n}`).classList.toggle("oculto", n !== numTab);
+      });
+      if (numTab === 2) renderListaVendidos();
+      if (numTab === 3) {
+        renderFichaEspera();
+        renderCatalogo();
+      }
+    };
+
+    window.toggleModuloInterno = function (idModulo) {
+      const el = document.getElementById(idModulo);
+      if (!el) return;
+      el.classList.toggle("oculto");
+      if (!el.classList.contains("oculto")) {
+        if (idModulo === "moduloDevoluciones") renderModuloDevoluciones();
+        if (idModulo === "moduloHistorial") renderHistorial();
+      }
+    };
+
+    // =====================================================================
+    // CÁLCULO DE MÉTRICAS Y SALDO DISPONIBLE SPEI
+    // =====================================================================
+    function calcularMetricasUsuario(user) {
+      const mesActual = user.mesActivo || obtenerClaveMes();
+      const items = (user.productosVendidos || []).filter((p) => !p.mes || p.mes === mesActual);
+      let totalVendido = 0;
+      let totalComisionGanada = 0;
+      let comisionConfirmada = 0;
+      let comisionPendienteAbonos = 0;
+
+      items.forEach((p) => {
+        if (p.estado === "CANCELADA" || p.estado === "DEVOLUCION") return;
+        const monto = Number(p.precio || 0);
+        const com = Number(p.comision || monto * 0.1);
+
+        totalVendido += monto;
+        totalComisionGanada += com;
+
+        if (p.estado === "CONFIRMADA") {
+          comisionConfirmada += com;
+        } else if (p.estado === "PENDIENTE") {
+          const pagsTot = Number(p.parcialidadesTotal || 1);
+          const pagsPag = Number(p.parcialidadesPagadas || 1);
+          const lib = Number(((com * pagsPag) / pagsTot).toFixed(2));
+          comisionConfirmada += lib;
+          comisionPendienteAbonos += Math.max(0, Number((com - lib).toFixed(2)));
+        }
+      });
+
+      const totalRetirado = (user.retiros || [])
+        .filter((r) => !r.mes || r.mes === mesActual)
+        .reduce((acc, r) => acc + Number(r.monto || 0), 0);
+      const saldoDisponible = Math.max(0, Number((comisionConfirmada - totalRetirado).toFixed(2)));
+
+      return {
+        totalVendido: Number(totalVendido.toFixed(2)),
+        totalComisionGanada: Number(totalComisionGanada.toFixed(2)),
+        saldoDisponible,
+        comisionPendienteAbonos: Number(comisionPendienteAbonos.toFixed(2))
+      };
+    }
+
+    function renderPerfilCompleto() {
+      const user = state.usuarios[state.usuarioActivoId];
+      if (!user) return;
+      limpiarExpirados(user);
+
+      document.getElementById("perfilTitulo").textContent = `${user.nombreVisible} (${user.codigo})`;
+      document.getElementById("perfilZonaBadge").textContent =
+        user.tipo === "LOCAL" ? "Local (1–5) · Contado y A Pagos" : "Nacional (6–15) · Efectivo y Tarjeta";
+
+      const msgWaSoporte = encodeURIComponent(
+        `Hola Admin, soy ${user.nombreVisible} (${user.codigo} - ${user.tipo}) de ArenCross-shopstore y necesito apoyo.`
+      );
+      document.getElementById("btnSoporteWa").href = `https://wa.me/${ADMIN_WHATSAPP}?text=${msgWaSoporte}`;
+
+      document.getElementById("inputNombrePerfil").value = user.nombreVisible;
+      document.getElementById("etiquetaMesActivo").textContent = user.mesActivo || obtenerClaveMes();
+
+      const m = calcularMetricasUsuario(user);
+      document.getElementById("kpiTotalVendido").textContent = `$${m.totalVendido.toFixed(2)} MXN`;
+      document.getElementById("kpiTotalComision").textContent = `$${m.totalComisionGanada.toFixed(2)} MXN`;
+      document.getElementById("kpiSaldoDisponible").textContent = `$${m.saldoDisponible.toFixed(2)} MXN`;
+      document.getElementById("kpiSaldoPendiente").textContent = `$${m.comisionPendienteAbonos.toFixed(2)} MXN`;
+
+      const pct = Math.min(100, (m.saldoDisponible / 500) * 100);
+      document.getElementById("textoProgresoSpei").textContent =
+        m.saldoDisponible >= 500
+          ? `$${m.saldoDisponible.toFixed(2)} MXN (Mínimo $500.00 cubierto · Eliges monto)`
+          : `$${m.saldoDisponible.toFixed(2)} / $500.00 MXN`;
+      document.getElementById("barraFillSpei").style.width = `${pct}%`;
+
+      const previewBox = document.getElementById("bloquePreviewSpei");
+      const previewTxt = document.getElementById("textoPreviewSpei");
+      const btnSpei = document.getElementById("btnRetiroSpei");
+
+      if (m.saldoDisponible >= 500) {
+        previewBox.classList.remove("oculto");
+        previewTxt.textContent = `Tienes $${m.saldoDisponible.toFixed(2)} MXN disponibles. Toca el botón de abajo para elegir el monto a retirar (desde $500.00 MXN hasta tu total disponible), llenar tus datos de pago y enviarlo a WhatsApp (+1 575 654 8307).`;
+        btnSpei.textContent = `Retirar SPEI ($${m.saldoDisponible.toFixed(2)} MXN disponibles)`;
+      } else {
+        previewBox.classList.add("oculto");
+        btnSpei.textContent = `Retirar SPEI ($500.00 MXN mínimo · Faltan $${(500 - m.saldoDisponible).toFixed(2)})`;
+      }
+
+      document.getElementById("cobroHeaderNombre").textContent = user.nombreVisible;
+      document.getElementById("cobroHeaderCodigo").textContent = `${user.codigo} · ${user.tipo}`;
+      document.getElementById("cobroResumenVendido").textContent = `$${m.totalVendido.toFixed(2)}`;
+      document.getElementById("cobroResumenComision").textContent = `$${m.totalComisionGanada.toFixed(2)}`;
+      document.getElementById("cobroResumenDisponible").textContent = `$${m.saldoDisponible.toFixed(2)}`;
+
+      const selPago = document.getElementById("selectMetodoPago");
+      if (user.tipo === "LOCAL") {
+        selPago.innerHTML = `
+          <option value="Contado / Efectivo">Contado / Efectivo (Libera 10% hoy)</option>
+          <option value="A Pagos">A Pagos (1, 2 o 3 parcialidades)</option>
+        `;
+      } else {
+        selPago.innerHTML = `
+          <option value="Efectivo">Efectivo (Pago único)</option>
+          <option value="Tarjeta">Tarjeta (Pago único)</option>
+        `;
+      }
+      onCambioMetodoPago();
+      renderListaVendidos();
+      renderFichaEspera();
+      renderCatalogo();
+      renderModuloDevoluciones();
+      renderHistorial();
+      actualizarEstadoPdfFinDeMes();
+    }
+
+    window.guardarNombreDesdePerfil = async function () {
+      const user = state.usuarios[state.usuarioActivoId];
+      const nuevo = document.getElementById("inputNombrePerfil").value.trim();
+      const msg = document.getElementById("msgNombrePerfil");
+      if (!user || !nuevo) return;
+
+      user.nombreVisible = nuevo;
+      guardarRespaldoLocal();
+      await sincronizarUsuarioCloud(user);
+      renderPerfilCompleto();
+      msg.textContent = "Nombre actualizado correctamente.";
+      setTimeout(() => (msg.textContent = ""), 2500);
+    };
+
+    // =====================================================================
+    // RETIRO SPEI ($500+ MXN · MONTO A ELEGIR SIN LÍMITE MÁXIMO)
+    // =====================================================================
+    window.abrirModalRetiroSpei = function () {
+      const user = state.usuarios[state.usuarioActivoId];
+      const msg = document.getElementById("msgSpei");
+      if (!user) return;
+
+      const m = calcularMetricasUsuario(user);
+      if (m.saldoDisponible < 500) {
+        msg.style.color = "#fca5a5";
+        msg.textContent = `Aún no alcanzas los $500.00 MXN disponibles. Confirma tus ventas en "2. Cobro" o completa tus ventas; tienes $${m.saldoDisponible.toFixed(2)} MXN disponibles.`;
+        return;
+      }
+
+      msg.textContent = "";
+      document.getElementById("retiroMontoResumen").textContent = `Saldo disponible para retirar: $${m.saldoDisponible.toFixed(2)} MXN (Mínimo $500.00 MXN)`;
+      const inputMonto = document.getElementById("retiroMontoElegido");
+      inputMonto.max = m.saldoDisponible.toFixed(2);
+      inputMonto.value = m.saldoDisponible.toFixed(2);
+      document.getElementById("retiroNombreTitular").value = "";
+      document.getElementById("retiroCuentaDestino").value = "";
+      document.getElementById("retiroTelefono").value = "";
+      document.getElementById("retiroErrorMsg").textContent = "";
+      document.getElementById("modalRetiroBackdrop").classList.add("activo");
+    };
+
+    window.seleccionarMontoTotalSpei = function () {
+      const user = state.usuarios[state.usuarioActivoId];
+      if (!user) return;
+      const m = calcularMetricasUsuario(user);
+      document.getElementById("retiroMontoElegido").value = m.saldoDisponible.toFixed(2);
+    };
+
+    window.cerrarModalRetiro = function () {
+      document.getElementById("modalRetiroBackdrop").classList.remove("activo");
+    };
+
+    window.cerrarModalRetiroFondo = function (ev) {
+      if (ev.target.id === "modalRetiroBackdrop") cerrarModalRetiro();
+    };
+
+    window.confirmarEnvioRetiroSpei = async function () {
+      if (state.procesandoRetiro) return;
+      const user = state.usuarios[state.usuarioActivoId];
+      const msg = document.getElementById("msgSpei");
+      const err = document.getElementById("retiroErrorMsg");
+      const btn = document.getElementById("btnConfirmarEnvioSpei");
+      if (!user) return;
+
+      const m = calcularMetricasUsuario(user);
+      if (m.saldoDisponible < 500) {
+        err.textContent = "El monto mínimo para retirar por SPEI es de $500.00 MXN.";
+        return;
+      }
+
+      const montoElegido = Number(Number(document.getElementById("retiroMontoElegido").value || 0).toFixed(2));
+      if (isNaN(montoElegido) || montoElegido < 500) {
+        err.textContent = "El monto mínimo a retirar es de $500.00 MXN.";
+        return;
+      }
+      if (montoElegido > m.saldoDisponible) {
+        err.textContent = `No puedes retirar más de tu saldo disponible ($${m.saldoDisponible.toFixed(2)} MXN).`;
+        return;
+      }
+
+      const titular = document.getElementById("retiroNombreTitular").value.trim();
+      const cuenta = document.getElementById("retiroCuentaDestino").value.trim();
+      const telefono = document.getElementById("retiroTelefono").value.trim();
+
+      if (!titular || !cuenta || !telefono) {
+        err.textContent = "Completa nombre completo del titular, cuenta SPEI o tarjeta de débito y número de teléfono.";
+        return;
+      }
+
+      state.procesandoRetiro = true;
+      if (btn) btn.disabled = true;
+
+      try {
+        const ahora = Date.now();
+        const folio = `SPEI-${ahora}`;
+        const restante = Math.max(0, Number((m.saldoDisponible - montoElegido).toFixed(2)));
+
+        user.retiros = user.retiros || [];
+        user.retiros.unshift({
+          id: folio,
+          mes: user.mesActivo || obtenerClaveMes(ahora),
+          timestamp: ahora,
+          fecha: new Date(ahora).toLocaleString("es-MX"),
+          monto: montoElegido,
+          titular,
+          cuenta,
+          telefono,
+          estado: "SOLICITADO / ENVIADO WA"
+        });
+
+        guardarRespaldoLocal();
+        await sincronizarUsuarioCloud(user);
+        cerrarModalRetiro();
+        renderPerfilCompleto();
+
+        msg.style.color = "#86efac";
+        msg.textContent = `Retiro ${folio} por $${montoElegido.toFixed(2)} MXN enviado a WhatsApp (+1 575 654 8307) y guardado en el historial. Saldo restante disponible: $${restante.toFixed(2)} MXN.`;
+
+        const waTexto = encodeURIComponent(
+          `Hola Admin, soy ${user.nombreVisible} (${user.codigo}). Solicito mi retiro SPEI:\n` +
+            `• Folio: ${folio}\n` +
+            `• Monto retirado: $${montoElegido.toFixed(2)} MXN\n` +
+            `• Saldo restante: $${restante.toFixed(2)} MXN\n` +
+            `• Titular: ${titular}\n` +
+            `• Cuenta SPEI / Tarjeta débito: ${cuenta}\n` +
+            `• Teléfono: ${telefono}`
+        );
+        window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${waTexto}`, "_blank");
+      } finally {
+        state.procesandoRetiro = false;
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    // =====================================================================
+    // PESTAÑA 2 (COBRO): PRODUCTOS VENDIDOS Y BOTONES VERDE / ROJO / GRIS
+    // =====================================================================
+    function renderListaVendidos() {
+      const user = state.usuarios[state.usuarioActivoId];
+      const cont = document.getElementById("contenedorListaVendidos");
+      const countEl = document.getElementById("contadorListaVendidos");
+      if (!user || !cont) return;
+
+      const lista = user.productosVendidos || [];
+      countEl.textContent = `${lista.length} ${lista.length === 1 ? "producto" : "productos"}`;
+
+      if (lista.length === 0) {
+        cont.innerHTML = `<p style="font-size: 0.82rem; color: var(--muted);">Aún no hay productos vendidos registrados. Ve a <strong>3. Catálogo</strong> para seleccionar productos y confirmar la ficha.</p>`;
+        return;
+      }
+
+      cont.innerHTML = "";
+      lista.forEach((item) => {
+        let badgeClase = "est-confirmada";
+        let badgeTexto = "Confirmada";
+
+        if (item.estado === "PENDIENTE") {
+          badgeClase = "est-pendiente";
+          badgeTexto = `Parcialidad ${item.parcialidadesPagadas}/${item.parcialidadesTotal}`;
+        } else if (item.estado === "CANCELADA") {
+          badgeClase = "est-cancelada";
+          badgeTexto = "Cancelada";
+        } else if (item.estado === "DEVOLUCION") {
+          badgeClase = "est-devolucion";
+          badgeTexto = "Devolución 12h";
+        }
+
+        const esInactiva = item.estado === "CANCELADA" || item.estado === "DEVOLUCION";
+        const yaConfirmadaTotal = item.estado === "CONFIRMADA";
+        const textoConfirmar =
+          item.estado === "PENDIENTE"
+            ? `Confirmar (${Number(item.parcialidadesPagadas) + 1}/${item.parcialidadesTotal})`
+            : "Confirmar";
+
+        const cant = Number(item.cantidad || 1);
+        const div = document.createElement("div");
+        div.className = "vendido-item";
+        div.innerHTML = `
+          <div class="vendido-top">
+            <div>
+              <div class="vendido-titulo">
+                ${item.nombre} (Talla ${item.talla}) x${cant} · $${Number(item.precio).toFixed(2)} MXN - $${Number(item.comision).toFixed(2)} MXN (10%)
+              </div>
+              <div class="vendido-sub">
+                ${item.fecha} · ${item.metodo} · Folio ${item.folioVenta}
+              </div>
+            </div>
+            <span class="badge-estado ${badgeClase}">${badgeTexto}</span>
+          </div>
+          <div class="vendido-botones">
+            <button type="button" class="btn-verde" ${yaConfirmadaTotal || esInactiva ? "disabled" : ""} onclick="accionConfirmarProducto('${item.id}')">
+              ${textoConfirmar}
+            </button>
+            <button type="button" class="btn-rojo" ${esInactiva ? "disabled" : ""} onclick="accionCancelarProducto('${item.id}')">
+              Cancelar
+            </button>
+            <button type="button" class="btn-gris" ${esInactiva ? "disabled" : ""} onclick="accionDevolverProducto('${item.id}')">
+              Devolución
+            </button>
+          </div>
+        `;
+        cont.appendChild(div);
+      });
+    }
+
+    window.accionConfirmarProducto = async function (itemId) {
+      const user = state.usuarios[state.usuarioActivoId];
+      const msg = document.getElementById("msgListaVendidos");
+      const item = (user.productosVendidos || []).find((p) => p.id === itemId);
+      if (!item || item.estado === "CANCELADA" || item.estado === "DEVOLUCION") return;
+
+      if (item.estado === "PENDIENTE") {
+        item.parcialidadesPagadas = Number(item.parcialidadesPagadas || 1) + 1;
+        if (item.parcialidadesPagadas >= Number(item.parcialidadesTotal || 1)) {
+          item.estado = "CONFIRMADA";
+          msg.textContent = `Liquidado: ${item.nombre} (${item.talla}) confirmado al 100%. Comisión de $${Number(item.comision).toFixed(2)} MXN liberada.`;
+        } else {
+          msg.textContent = `Abono ${item.parcialidadesPagadas}/${item.parcialidadesTotal} registrado para ${item.nombre}.`;
+        }
+      } else {
+        item.estado = "CONFIRMADA";
+        msg.textContent = `Confirmado: ${item.nombre} (${item.talla}) · Comisión $${Number(item.comision).toFixed(2)} MXN acreditada.`;
+      }
+
+      guardarRespaldoLocal();
+      await sincronizarUsuarioCloud(user);
+      renderPerfilCompleto();
+      setTimeout(() => (msg.textContent = ""), 3500);
+    };
+
+    window.accionCancelarProducto = async function (itemId) {
+      const user = state.usuarios[state.usuarioActivoId];
+      const msg = document.getElementById("msgListaVendidos");
+      const item = (user.productosVendidos || []).find((p) => p.id === itemId);
+      if (!item || item.estado === "CANCELADA" || item.estado === "DEVOLUCION") return;
+
+      item.estado = "CANCELADA";
+      item.fechaActualizacion = new Date().toLocaleString("es-MX");
+
+      const cant = Number(item.cantidad || 1);
+      const prod = state.productos.find((p) => p.id === item.prodId);
+      if (prod) {
+        prod.tallas[item.talla] = Number(prod.tallas[item.talla] || 0) + cant;
+        await descontarStockCloud(prod);
+      }
+
+      guardarRespaldoLocal();
+      await sincronizarUsuarioCloud(user);
+      renderPerfilCompleto();
+      msg.textContent = `Cancelado: ${item.nombre} (Talla ${item.talla}) x${cant}. Stock restaurado al catálogo y comisión descontada.`;
+      setTimeout(() => (msg.textContent = ""), 3500);
+    };
+
+    window.accionDevolverProducto = async function (itemId) {
+      const user = state.usuarios[state.usuarioActivoId];
+      const msg = document.getElementById("msgListaVendidos");
+      const item = (user.productosVendidos || []).find((p) => p.id === itemId);
+      if (!item || item.estado === "CANCELADA" || item.estado === "DEVOLUCION") return;
+
+      item.estado = "DEVOLUCION";
+      item.fechaActualizacion = new Date().toLocaleString("es-MX");
+
+      const cant = Number(item.cantidad || 1);
+      const hasta12h = Date.now() + DOCE_HORAS_MS;
+      const prod = state.productos.find((p) => p.id === item.prodId);
+      if (prod) {
+        prod.tallas[item.talla] = Number(prod.tallas[item.talla] || 0) + cant;
+        prod.bloqueos12h = prod.bloqueos12h || {};
+        prod.bloqueos12h[item.talla] = hasta12h;
+        await descontarStockCloud(prod);
+      }
+
+      guardarRespaldoLocal();
+      await sincronizarUsuarioCloud(user);
+      renderPerfilCompleto();
+      msg.textContent = `Devolución 12h: ${item.nombre} (Talla ${item.talla}) x${cant} bloqueado en revisión y comisión anulada.`;
+
+      const waTexto = encodeURIComponent(
+        `Hola Admin, soy ${user.nombreVisible} (${user.codigo}). Reporto devolución física de ${item.nombre} (Talla ${item.talla}) x${cant} por $${Number(item.precio).toFixed(2)} MXN (Folio ${item.folioVenta}). Adjunto evidencia (foto frente, foto atrás y video). Queda bloqueado en Revisión 12h.`
+      );
+      window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${waTexto}`, "_blank");
+    };
+
+    // =====================================================================
+    // PESTAÑA 3: FICHA EN ESPERA, DESCUENTO DE INVENTARIO Y TICKET
+    // =====================================================================
+    window.limpiarCuenta = function () {
+      state.cuenta = [];
+      renderFichaEspera();
+      renderCatalogo();
+    };
+
+    window.quitarItemCuenta = function (idx) {
+      state.cuenta.splice(idx, 1);
+      renderFichaEspera();
+      renderCatalogo();
+    };
+
+    window.cambiarCantidadFicha = function (idx, delta) {
+      const item = state.cuenta[idx];
+      if (!item) return;
+      const prod = state.productos.find((p) => p.id === item.prodId);
+      const stockMax = Number(prod?.tallas?.[item.talla] || 0);
+      const nuevaCant = item.cantidad + delta;
+
+      if (nuevaCant <= 0) {
+        state.cuenta.splice(idx, 1);
+      } else if (nuevaCant <= stockMax) {
+        item.cantidad = nuevaCant;
+      }
+      renderFichaEspera();
+      renderCatalogo();
+    };
+
+    function renderFichaEspera() {
+      const cont = document.getElementById("listaFichaEspera");
+      const totalEl = document.getElementById("totalFichaEsperaTexto");
+      const comPrevEl = document.getElementById("fichaComisionPreview");
+      const countEl = document.getElementById("fichaContadorPzas");
+      const cierreBox = document.getElementById("fichaControlesCierre");
+      if (!cont || !totalEl) return;
+
+      const totalPrendas = state.cuenta.reduce((acc, i) => acc + i.cantidad, 0);
+      countEl.textContent = `${totalPrendas} ${totalPrendas === 1 ? "prenda" : "prendas"}`;
+
+      if (state.cuenta.length === 0) {
+        cont.innerHTML = `<p style="font-size: 0.8rem; color: var(--muted);">Toca <strong>Seleccionar</strong> en los productos de abajo para agregarlos en espera sin salir del catálogo.</p>`;
+        cierreBox.classList.add("oculto");
+        totalEl.textContent = "$0.00 MXN";
+        return;
+      }
+
+      cierreBox.classList.remove("oculto");
+      cont.innerHTML = "";
+      let total = 0;
+
+      state.cuenta.forEach((item, idx) => {
+        const sub = item.precio * item.cantidad;
+        total += sub;
+        const row = document.createElement("div");
+        row.className = "espera-row";
+        row.innerHTML = `
+          <div style="flex: 1; min-width: 0;">
+            <strong style="display: block; color: var(--text);">${item.nombre}</strong>
+            <span style="color: var(--muted); font-size: 0.74rem;">Talla ${item.talla} · $${item.precio.toFixed(2)} c/u</span>
+          </div>
+          <div class="qty-controls">
+            <button type="button" class="btn-qty" onclick="cambiarCantidadFicha(${idx}, -1)">-</button>
+            <strong style="min-width: 18px; text-align: center;">${item.cantidad}</strong>
+            <button type="button" class="btn-qty" onclick="cambiarCantidadFicha(${idx}, 1)">+</button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.45rem;">
+            <strong style="color: var(--success);">$${sub.toFixed(2)}</strong>
+            <button type="button" class="btn btn-rojo" style="padding: 0.22rem 0.45rem; font-size: 0.72rem;" title="Deseleccionar" onclick="quitarItemCuenta(${idx})">✕</button>
+          </div>
+        `;
+        cont.appendChild(row);
+      });
+
+      const comisionEst = Number((total * 0.1).toFixed(2));
+      totalEl.textContent = `$${total.toFixed(2)} MXN`;
+      comPrevEl.textContent = `Tu 10%: $${comisionEst.toFixed(2)} MXN`;
+    }
+
+    window.onCambioMetodoPago = function () {
+      const user = state.usuarios[state.usuarioActivoId];
+      const metodo = document.getElementById("selectMetodoPago").value;
+      const bloque = document.getElementById("bloqueParcialidades");
+      if (user?.tipo === "LOCAL" && metodo === "A Pagos") {
+        bloque.classList.remove("oculto");
+      } else {
+        bloque.classList.add("oculto");
+      }
+    };
+
+    window.confirmarVenta = async function () {
+      if (state.procesandoVenta) return;
+      const user = state.usuarios[state.usuarioActivoId];
+      const msg = document.getElementById("msgVenta");
+      const btn = document.getElementById("btnConfirmarVenta");
+      if (!user || state.cuenta.length === 0) {
+        msg.style.color = "#fca5a5";
+        msg.textContent = "Selecciona al menos un producto en la ficha antes de confirmar.";
+        return;
+      }
+
+      for (const item of state.cuenta) {
+        const prod = state.productos.find((p) => p.id === item.prodId);
+        if (!prod || Number(prod.tallas?.[item.talla] || 0) < item.cantidad) {
+          msg.style.color = "#fca5a5";
+          msg.textContent = `Sin inventario suficiente en ${item.nombre} (Talla ${item.talla}).`;
+          return;
+        }
+      }
+
+      state.procesandoVenta = true;
+      if (btn) btn.disabled = true;
+
+      try {
+        const metodo = document.getElementById("selectMetodoPago").value;
+        const esAPagos = user.tipo === "LOCAL" && metodo === "A Pagos";
+        const parcialidadesTotal = esAPagos ? Number(document.getElementById("selectNumParcialidades").value) : 1;
+        const estadoInicial = parcialidadesTotal > 1 ? "PENDIENTE" : "CONFIRMADA";
+        const metodoEtiqueta = parcialidadesTotal > 1 ? `A Pagos (${parcialidadesTotal} parc.)` : metodo;
+
+        const ahora = Date.now();
+        const mesVenta = user.mesActivo || obtenerClaveMes(ahora);
+        const fechaStr = new Date(ahora).toLocaleString("es-MX");
+        const folioVenta = `V-${ahora}`;
+        let totalVenta = 0;
+
+        user.productosVendidos = user.productosVendidos || [];
+        const itemsTicket = JSON.parse(JSON.stringify(state.cuenta));
+        const productosModificados = new Map();
+
+        for (const item of state.cuenta) {
+          const prod = state.productos.find((p) => p.id === item.prodId);
+          prod.tallas[item.talla] = Number(prod.tallas[item.talla]) - item.cantidad;
+          productosModificados.set(prod.id, prod);
+
+          const cant = Number(item.cantidad || 1);
+          const subtotalItem = Number((Number(item.precio) * cant).toFixed(2));
+          const comisionItem = Number((subtotalItem * 0.1).toFixed(2));
+          totalVenta += subtotalItem;
+
+          user.productosVendidos.unshift({
+            id: `ITEM-${ahora}-${Math.floor(Math.random() * 100000)}`,
+            folioVenta,
+            mes: mesVenta,
+            timestamp: ahora,
+            fecha: fechaStr,
+            prodId: item.prodId,
+            nombre: item.nombre,
+            talla: item.talla,
+            cantidad: cant,
+            precio: subtotalItem,
+            comision: comisionItem,
+            metodo: metodoEtiqueta,
+            parcialidadesTotal,
+            parcialidadesPagadas: 1,
+            estado: estadoInicial
+          });
+        }
+
+        totalVenta = Number(totalVenta.toFixed(2));
+        const comisionTotal = Number((totalVenta * 0.1).toFixed(2));
+
+        user.ventas = user.ventas || [];
+        user.ventas.unshift({
+          id: folioVenta,
+          mes: mesVenta,
+          timestamp: ahora,
+          fecha: fechaStr,
+          items: itemsTicket,
+          total: totalVenta,
+          comisionTotal,
+          metodo: metodoEtiqueta
+        });
+
+        for (const prod of productosModificados.values()) {
+          await descontarStockCloud(prod);
+        }
+
+        const ticketGenerado = {
+          folio: folioVenta,
+          fecha: fechaStr,
+          vendedora: user.nombreVisible,
+          codigo: user.codigo,
+          metodo: metodoEtiqueta,
+          items: itemsTicket,
+          total: totalVenta
+        };
+
+        state.cuenta = [];
+        state.ultimoTicket = ticketGenerado;
+
+        guardarRespaldoLocal();
+        await sincronizarUsuarioCloud(user);
+        renderPerfilCompleto();
+        abrirModalTicket(ticketGenerado);
+
+        msg.style.color = "#86efac";
+        msg.textContent = `Venta ${folioVenta} confirmada ($${totalVenta.toFixed(2)} MXN), inventario descontado y enviada a 2. Cobro.`;
+      } finally {
+        state.procesandoVenta = false;
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    // =====================================================================
+    // TICKET DE VENTA (WHATSAPP Y PDF)
+    // =====================================================================
+    function abrirModalTicket(ticket) {
+      if (!ticket) return;
+      const box = document.getElementById("ticketVisualContenido");
+
+      const filasHtml = ticket.items
+        .map((i) => {
+          const sub = Number(i.precio) * Number(i.cantidad);
+          return `
+            <div class="ticket-row">
+              <span>${i.cantidad}x ${i.nombre} (${i.talla})</span>
+              <strong>$${sub.toFixed(2)}</strong>
+            </div>
+          `;
+        })
+        .join("");
+
+      box.innerHTML = `
+        <div class="ticket-header-box">
+          <strong style="font-size: 0.95rem;">ARENCROSS-SHOPSTORE</strong>
+          <div>Comprobante de Compra</div>
+          <div>Folio: <strong>${ticket.folio}</strong></div>
+          <div>${ticket.fecha}</div>
+        </div>
+        <div style="margin-bottom: 0.5rem;">
+          <div>Atendió: <strong>${ticket.vendedora}</strong> (${ticket.codigo})</div>
+          <div>Pago: <strong>${ticket.metodo}</strong></div>
+        </div>
+        <div style="border-top: 1px dashed #94a3b8; padding-top: 0.45rem;">
+          ${filasHtml}
+        </div>
+        <div class="ticket-total-row">
+          <span>TOTAL:</span>
+          <span>$${Number(ticket.total).toFixed(2)} MXN</span>
+        </div>
+        <div style="text-align: center; margin-top: 0.6rem; font-size: 0.72rem; color: #475569;">
+          ¡Gracias por tu compra en ArenCross-shopstore!
+        </div>
+      `;
+
+      const lineasWa = ticket.items
+        .map((i) => `• ${i.cantidad}x ${i.nombre} (Talla ${i.talla}) - $${(Number(i.precio) * Number(i.cantidad)).toFixed(2)} MXN`)
+        .join("\n");
+
+      const textoWa = encodeURIComponent(
+        `🧾 *TICKET DE COMPRA - ARENCROSS-SHOPSTORE*\n` +
+          `Folio: *${ticket.folio}*\n` +
+          `Fecha: ${ticket.fecha}\n` +
+          `Atendió: ${ticket.vendedora} (${ticket.codigo})\n` +
+          `Método de pago: ${ticket.metodo}\n\n` +
+          `*Detalle de prendas:*\n${lineasWa}\n\n` +
+          `*TOTAL: $${Number(ticket.total).toFixed(2)} MXN*\n` +
+          `¡Gracias por tu compra!`
+      );
+
+      document.getElementById("btnTicketWhatsapp").href = `https://wa.me/?text=${textoWa}`;
+      document.getElementById("modalTicketBackdrop").classList.add("activo");
+    }
+
+    window.cerrarModalTicket = function () {
+      document.getElementById("modalTicketBackdrop").classList.remove("activo");
+    };
+
+    window.cerrarModalTicketFondo = function (ev) {
+      if (ev.target.id === "modalTicketBackdrop") cerrarModalTicket();
+    };
+
+    window.irACobroDesdeTicket = function () {
+      cerrarModalTicket();
+      cambiarTab(2);
+    };
+
+    window.imprimirTicketPDF = function () {
+      const ticket = state.ultimoTicket;
+      if (!ticket) return;
+
+      const filas = ticket.items
+        .map(
+          (i) => `
+          <tr>
+            <td>${i.cantidad}</td>
+            <td>${i.nombre} (Talla ${i.talla})</td>
+            <td style="text-align:right;">$${(Number(i.precio) * Number(i.cantidad)).toFixed(2)}</td>
+          </tr>`
+        )
+        .join("");
+
+      const win = window.open("", "_blank");
+      if (!win) return;
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Ticket ${ticket.folio} - ArenCross-shopstore</title>
+          <style>
+            body { font-family: monospace; max-width: 320px; margin: 20px auto; color: #0f172a; }
+            .center { text-align: center; }
+            hr { border: none; border-top: 1px dashed #64748b; margin: 10px 0; }
+            table { width: 100%; border-collapse: collapse; font-size: 13px; }
+            td { padding: 4px 0; }
+            .total { font-size: 16px; font-weight: bold; display: flex; justify-content: space-between; }
+          </style>
+        </head>
+        <body>
+          <div class="center">
+            <h2 style="margin:0;">ARENCROSS-SHOPSTORE</h2>
+            <p style="margin:4px 0;">Ticket de Venta</p>
+            <p style="margin:2px 0;">Folio: <strong>${ticket.folio}</strong></p>
+            <p style="margin:2px 0;">${ticket.fecha}</p>
+          </div>
+          <hr />
+          <p style="margin:3px 0;">Vendedora: ${ticket.vendedora} (${ticket.codigo})</p>
+          <p style="margin:3px 0;">Pago: ${ticket.metodo}</p>
+          <hr />
+          <table>
+            <tbody>${filas}</tbody>
+          </table>
+          <hr />
+          <div class="total">
+            <span>TOTAL:</span>
+            <span>$${Number(ticket.total).toFixed(2)} MXN</span>
+          </div>
+          <hr />
+          <p class="center" style="font-size:12px;">¡Gracias por tu compra!</p>
+          <script>window.onload = function() { window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    };
+
+    // =====================================================================
+    // CATÁLOGO Y VISOR DE MEDIA PANTALLA
+    // =====================================================================
+    window.renderCatalogo = function () {
+      const grid = document.getElementById("gridCatalogoProductos");
+      const selCat = document.getElementById("filtroCatCatalogo");
+      const busqueda = (document.getElementById("buscadorCatalogo")?.value || "").trim().toLowerCase();
+      if (!grid || !selCat) return;
+
+      const catActual = selCat.value || "TODOS";
+      const categorias = [...new Set(state.productos.map((p) => p.categoria).filter(Boolean))];
+      selCat.innerHTML = `<option value="TODOS">Todas las categorías</option>`;
+      categorias.forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        if (cat === catActual) opt.selected = true;
+        selCat.appendChild(opt);
+      });
+
+      const filtrados = state.productos.filter((p) => {
+        const okCat = catActual === "TODOS" || p.categoria === catActual;
+        const okTxt =
+          !busqueda ||
+          p.nombre.toLowerCase().includes(busqueda) ||
+          (p.categoria || "").toLowerCase().includes(busqueda);
+        return okCat && okTxt;
+      });
+
+      if (filtrados.length === 0) {
+        grid.innerHTML = `<p style="grid-column: 1 / -1; font-size: 0.82rem; color: var(--muted); text-align: center; padding: 1.2rem 0;">Catálogo en $0 / vacío. Los productos que agregues en tu tienda principal aparecerán aquí automáticamente.</p>`;
+        return;
+      }
+
+      grid.innerHTML = "";
+      filtrados.forEach((prod) => {
+        const ahora = Date.now();
+        const bloqueos = prod.bloqueos12h || {};
+        let tieneRevision12h = false;
+
+        const enFichaCount = state.cuenta
+          .filter((i) => i.prodId === prod.id)
+          .reduce((acc, i) => acc + i.cantidad, 0);
+
+        const tallasTexto = Object.entries(prod.tallas || {})
+          .map(([t, cant]) => {
+            const bloq = bloqueos[t] && bloqueos[t] > ahora;
+            if (bloq) tieneRevision12h = true;
+            return bloq ? `${t}: Rev.12h` : `${t}: ${cant}`;
+          })
+          .join(" · ");
+
+        const fallbackImg = "https://placehold.co/400x300/0f172a/38bdf8?text=ArenCross";
+        const card = document.createElement("div");
+        card.className = `prod-card ${enFichaCount > 0 ? "seleccionado" : ""}`;
+        card.innerHTML = `
+          ${enFichaCount > 0 ? `<span class="badge-en-ficha">✓ ${enFichaCount} en ficha</span>` : ""}
+          <img class="prod-img" src="${prod.imagen || fallbackImg}" onerror="this.onerror=null;this.src='${fallbackImg}';" alt="${prod.nombre}" />
+          <div>
+            <div class="prod-title">${prod.nombre}</div>
+            <div class="prod-meta">${prod.categoria || "Tienda"}</div>
+            <div class="prod-meta">${tallasTexto || "Sin tallas"}</div>
+            ${tieneRevision12h ? `<span class="badge-rev12">Revisión 12h</span>` : ""}
+          </div>
+          <div>
+            <div class="prod-price">$${Number(prod.precio || 0).toFixed(2)} MXN</div>
+            <button type="button" class="btn ${enFichaCount > 0 ? "btn-verde" : ""}" style="width: 100%; margin-top: 0.4rem;" onclick="abrirVisor('${prod.id}')">
+              ${enFichaCount > 0 ? "+ Agregar otra" : "Seleccionar"}
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    };
+
+    window.abrirVisor = function (prodId) {
+      const prod = state.productos.find((p) => p.id === prodId);
+      if (!prod) return;
+      state.productoVisorId = prodId;
+
+      const fallbackImg = "https://placehold.co/400x300/0f172a/38bdf8?text=ArenCross";
+      const imgEl = document.getElementById("visorImg");
+      imgEl.onerror = function () {
+        this.onerror = null;
+        this.src = fallbackImg;
+      };
+      imgEl.src = prod.imagen || fallbackImg;
+
+      document.getElementById("visorNombre").textContent = prod.nombre;
+      document.getElementById("visorDetalle").textContent = `${prod.categoria || "Catálogo"} · $${Number(prod.precio).toFixed(2)} MXN`;
+
+      const sel = document.getElementById("visorSelectTalla");
+      sel.innerHTML = "";
+      const ahora = Date.now();
+      const bloqueos = prod.bloqueos12h || {};
+
+      Object.entries(prod.tallas || {}).forEach(([talla, stock]) => {
+        const enRevision = bloqueos[talla] && bloqueos[talla] > ahora;
+        const opt = document.createElement("option");
+        opt.value = talla;
+        if (enRevision) {
+          opt.textContent = `${talla} — Revisión 12h (Bloqueada)`;
+          opt.disabled = true;
+        } else if (Number(stock) <= 0) {
+          opt.textContent = `${talla} — Agotado`;
+          opt.disabled = true;
+        } else {
+          opt.textContent = `${talla} (${stock} disponibles)`;
+        }
+        sel.appendChild(opt);
+      });
+
+      document.getElementById("visorBackdrop").classList.add("activo");
+    };
+
+    window.cerrarVisor = function () {
+      state.productoVisorId = null;
+      document.getElementById("visorBackdrop").classList.remove("activo");
+    };
+
+    window.cerrarVisorFondo = function (ev) {
+      if (ev.target.id === "visorBackdrop") cerrarVisor();
+    };
+
+    window.sumarProductoDesdeVisor = function () {
+      const prod = state.productos.find((p) => p.id === state.productoVisorId);
+      if (!prod) return;
+      const talla = document.getElementById("visorSelectTalla").value;
+      const stock = Number(prod.tallas?.[talla] || 0);
+      const enRevision = prod.bloqueos12h?.[talla] && prod.bloqueos12h[talla] > Date.now();
+
+      if (!talla || stock <= 0 || enRevision) return;
+
+      const existente = state.cuenta.find((i) => i.prodId === prod.id && i.talla === talla);
+      const yaEnCuenta = existente ? existente.cantidad : 0;
+      if (yaEnCuenta + 1 > stock) return;
+
+      if (existente) {
+        existente.cantidad += 1;
+      } else {
+        state.cuenta.push({
+          prodId: prod.id,
+          nombre: prod.nombre,
+          precio: Number(prod.precio),
+          talla,
+          cantidad: 1
+        });
+      }
+
+      cerrarVisor();
+      renderFichaEspera();
+      renderCatalogo();
+    };
+
+    // =====================================================================
+    // MÓDULOS INTERNOS: DEVOLUCIONES 12H E HISTORIAL 90 DÍAS / PDF
+    // =====================================================================
+    function renderModuloDevoluciones() {
+      const listaBloq = document.getElementById("listaBloqueos12h");
+      if (!listaBloq) return;
+
+      const ahora = Date.now();
+      const bloqueados = [];
+      state.productos.forEach((p) => {
+        Object.entries(p.bloqueos12h || {}).forEach(([talla, hasta]) => {
+          if (hasta > ahora) {
+            bloqueados.push({ prodId: p.id, nombre: p.nombre, talla, hasta });
+          }
+        });
+      });
+
+      if (bloqueados.length === 0) {
+        listaBloq.innerHTML = `<p style="font-size:0.78rem; color:var(--muted);">No hay tallas bloqueadas en Revisión 12h.</p>`;
+        return;
+      }
+
+      listaBloq.innerHTML = "";
+      bloqueados.forEach((b) => {
+        const hrs = Math.max(1, Math.ceil((b.hasta - ahora) / (60 * 60 * 1000)));
+        const row = document.createElement("div");
+        row.className = "item-linea";
+        row.innerHTML = `
+          <div>
+            <strong>${b.nombre} (Talla ${b.talla})</strong>
+            <div style="color:var(--warning); font-size:0.75rem;">Revisión 12h (~${hrs}h restantes)</div>
+          </div>
+          <button type="button" class="btn btn-verde" style="padding:0.35rem 0.6rem; font-size:0.75rem;" onclick="confirmar12hYResubir('${b.prodId}', '${b.talla}')">
+            Confirmar 12h y resubir
+          </button>
+        `;
+        listaBloq.appendChild(row);
+      });
+    }
+
+    window.confirmar12hYResubir = async function (prodId, talla) {
+      const prod = state.productos.find((p) => p.id === prodId);
+      if (!prod || !prod.bloqueos12h) return;
+
+      delete prod.bloqueos12h[talla];
+      guardarRespaldoLocal();
+      await descontarStockCloud(prod);
+      renderPerfilCompleto();
+    };
+
+    window.renderHistorial = function () {
+      const user = state.usuarios[state.usuarioActivoId];
+      if (!user) return;
+      const dias = Number(document.getElementById("filtroDiasHistorial")?.value || 90);
+      const corte = Date.now() - dias * 24 * 60 * 60 * 1000;
+
+      const items = (user.productosVendidos || []).filter((p) => !p.timestamp || p.timestamp >= corte);
+      const retiros = (user.retiros || []).filter((r) => !r.timestamp || r.timestamp >= corte);
+
+      const activos = items.filter((p) => p.estado !== "CANCELADA" && p.estado !== "DEVOLUCION");
+      const sumaVentas = activos.reduce((a, p) => a + Number(p.precio || 0), 0);
+      const sumaCom = activos.reduce((a, p) => a + Number(p.comision || 0), 0);
+
+      document.getElementById("resumenHistorialBox").innerHTML = `
+        Productos activos (${dias}d): <strong>${activos.length}</strong> ($${sumaVentas.toFixed(2)} MXN) ·
+        Comisión 10%: <strong style="color:var(--success);">$${sumaCom.toFixed(2)} MXN</strong>
+      `;
+
+      const listaV = document.getElementById("listaHistorialVentas");
+      if (items.length === 0) {
+        listaV.innerHTML = `<p style="font-size:0.8rem; color:var(--muted);">Sin movimientos en los últimos ${dias} días.</p>`;
+      } else {
+        listaV.innerHTML = "";
+        items.forEach((p) => {
+          const colorEst =
+            p.estado === "CONFIRMADA"
+              ? "#86efac"
+              : p.estado === "PENDIENTE"
+              ? "#fde68a"
+              : "#fca5a5";
+          const cant = Number(p.cantidad || 1);
+          const div = document.createElement("div");
+          div.className = "item-linea";
+          div.style.flexDirection = "column";
+          div.style.alignItems = "flex-start";
+          div.innerHTML = `
+            <div style="width:100%; display:flex; justify-content:space-between;">
+              <strong>${p.nombre} (Talla ${p.talla}) x${cant}</strong>
+              <span style="color:${colorEst}; font-weight:700;">${p.estado}</span>
+            </div>
+            <div style="font-size:0.75rem; color:var(--muted);">${p.fecha} · ${p.metodo} · Folio ${p.folioVenta}</div>
+            <div style="font-size:0.79rem; color:var(--accent);">Precio: $${Number(p.precio).toFixed(2)} MXN - $${Number(p.comision).toFixed(2)} MXN (10%)</div>
+          `;
+          listaV.appendChild(div);
+        });
+      }
+
+      const listaS = document.getElementById("listaHistorialSpei");
+      if (retiros.length === 0) {
+        listaS.innerHTML = `<p style="font-size:0.8rem; color:var(--muted);">Sin retiros SPEI registrados en este periodo.</p>`;
+      } else {
+        listaS.innerHTML = "";
+        retiros.forEach((r) => {
+          const div = document.createElement("div");
+          div.className = "item-linea";
+          div.style.flexDirection = "column";
+          div.style.alignItems = "flex-start";
+          div.innerHTML = `
+            <div style="width:100%; display:flex; justify-content:space-between;">
+              <strong>${r.id}</strong>
+              <strong style="color:var(--success);">$${Number(r.monto).toFixed(2)} MXN</strong>
+            </div>
+            <div style="font-size:0.75rem; color:var(--muted);">${r.fecha} · Titular: ${r.titular || "N/A"} · Cuenta: ${r.cuenta || "N/A"} · Tel: ${r.telefono || "N/A"}</div>
+          `;
+          listaS.appendChild(div);
+        });
+      }
+    };
+
+    function esFinDeMesHoy() {
+      const hoy = new Date();
+      const manana = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1);
+      return manana.getMonth() !== hoy.getMonth();
+    }
+
+    function actualizarEstadoPdfFinDeMes() {
+      const btn = document.getElementById("btnDescargarPdfFinMes");
+      const msg = document.getElementById("msgPdfFinMes");
+      if (!btn || !msg) return;
+      const esFin = esFinDeMesHoy();
+      btn.disabled = !esFin;
+      msg.textContent = esFin
+        ? "Hoy es cierre de fin de mes: el PDF de fin de mes está habilitado para descargar."
+        : "Disponible exclusivamente el último día del mes para cierre de fin de mes.";
+    }
+
+    window.exportarPdfFinDeMes = function () {
+      const user = state.usuarios[state.usuarioActivoId];
+      if (!user || !esFinDeMesHoy()) return;
+      const mesActual = user.mesActivo || obtenerClaveMes();
+      const m = calcularMetricasUsuario(user);
+      const items = (user.productosVendidos || []).filter((p) => !p.mes || p.mes === mesActual);
+      const retiros = (user.retiros || []).filter((r) => !r.mes || r.mes === mesActual);
+
+      generarPDFCierreMensual(user, {
+        mes: mesActual,
+        fechaCierre: new Date().toLocaleString("es-MX"),
+        totalVendido: m.totalVendido,
+        totalComision: m.totalComisionGanada,
+        productos: items,
+        retiros
+      });
+    };
+
+    renderPortada();
+  </script>
+</body>
+</html>
+```
