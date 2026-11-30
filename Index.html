@@ -2037,6 +2037,10 @@
         document.getElementById(`tabBtn${n}`).classList.toggle("activa", n === numTab);
         document.getElementById(`tabContenido${n}`).classList.toggle("oculto", n !== numTab);
       });
+      if (numTab === 1) {
+        const user = state.usuarios[state.usuarioActivoId];
+        if (user) actualizarBarraYMetricasSpei(user);
+      }
       if (numTab === 2) renderListaVendidos();
       if (numTab === 3) {
         renderFichaEspera();
@@ -2055,7 +2059,7 @@
     };
 
     // =====================================================================
-    // CÁLCULO DE MÉTRICAS Y SALDO DISPONIBLE SPEI (MISMO SISTEMA PARA TODOS)
+    // CÁLCULO DE MÉTRICAS Y ACTUALIZACIÓN DE BARRA DE PROGRESO $500 SPEI
     // =====================================================================
     function calcularMetricasUsuario(user) {
       const mesActual = user.mesActivo || obtenerClaveMes();
@@ -2099,6 +2103,56 @@
       };
     }
 
+    function actualizarBarraYMetricasSpei(user) {
+      if (!user) return;
+      const m = calcularMetricasUsuario(user);
+
+      const kpiVendido = document.getElementById("kpiTotalVendido");
+      const kpiComision = document.getElementById("kpiTotalComision");
+      const kpiDisponible = document.getElementById("kpiSaldoDisponible");
+      const kpiPendiente = document.getElementById("kpiSaldoPendiente");
+
+      if (kpiVendido) kpiVendido.textContent = `$${m.totalVendido.toFixed(2)} MXN`;
+      if (kpiComision) kpiComision.textContent = `$${m.totalComisionGanada.toFixed(2)} MXN`;
+      if (kpiDisponible) kpiDisponible.textContent = `$${m.saldoDisponible.toFixed(2)} MXN`;
+      if (kpiPendiente) kpiPendiente.textContent = `$${m.comisionPendienteAbonos.toFixed(2)} MXN`;
+
+      const pct = Math.min(100, Math.max(0, (m.saldoDisponible / 500) * 100));
+      const textoProg = document.getElementById("textoProgresoSpei");
+      const barraFill = document.getElementById("barraFillSpei");
+      const previewBox = document.getElementById("bloquePreviewSpei");
+      const previewTxt = document.getElementById("textoPreviewSpei");
+      const btnSpei = document.getElementById("btnRetiroSpei");
+
+      if (textoProg) {
+        textoProg.textContent =
+          m.saldoDisponible >= 500
+            ? `$${m.saldoDisponible.toFixed(2)} MXN (Mínimo $500.00 cubierto · Eliges monto)`
+            : `$${m.saldoDisponible.toFixed(2)} / $500.00 MXN`;
+      }
+      if (barraFill) {
+        barraFill.style.width = `${pct}%`;
+      }
+
+      if (previewBox && previewTxt && btnSpei) {
+        if (m.saldoDisponible >= 500) {
+          previewBox.classList.remove("oculto");
+          previewTxt.textContent = `Tienes $${m.saldoDisponible.toFixed(2)} MXN disponibles. Toca el botón de abajo para elegir el monto a retirar (desde $500.00 MXN hasta tu total disponible), llenar tus datos de pago y enviarlo a WhatsApp (+1 575 654 8307).`;
+          btnSpei.textContent = `Retirar SPEI ($${m.saldoDisponible.toFixed(2)} MXN disponibles)`;
+        } else {
+          previewBox.classList.add("oculto");
+          btnSpei.textContent = `Retirar SPEI ($500.00 MXN mínimo · Faltan $${(500 - m.saldoDisponible).toFixed(2)})`;
+        }
+      }
+
+      const cobroVendido = document.getElementById("cobroResumenVendido");
+      const cobroComision = document.getElementById("cobroResumenComision");
+      const cobroDisponible = document.getElementById("cobroResumenDisponible");
+      if (cobroVendido) cobroVendido.textContent = `$${m.totalVendido.toFixed(2)}`;
+      if (cobroComision) cobroComision.textContent = `$${m.totalComisionGanada.toFixed(2)}`;
+      if (cobroDisponible) cobroDisponible.textContent = `$${m.saldoDisponible.toFixed(2)}`;
+    }
+
     function renderPerfilCompleto() {
       const user = state.usuarios[state.usuarioActivoId];
       if (!user) return;
@@ -2116,37 +2170,8 @@
       document.getElementById("inputNombrePerfil").value = user.nombreVisible;
       document.getElementById("etiquetaMesActivo").textContent = user.mesActivo || obtenerClaveMes();
 
-      const m = calcularMetricasUsuario(user);
-      document.getElementById("kpiTotalVendido").textContent = `$${m.totalVendido.toFixed(2)} MXN`;
-      document.getElementById("kpiTotalComision").textContent = `$${m.totalComisionGanada.toFixed(2)} MXN`;
-      document.getElementById("kpiSaldoDisponible").textContent = `$${m.saldoDisponible.toFixed(2)} MXN`;
-      document.getElementById("kpiSaldoPendiente").textContent = `$${m.comisionPendienteAbonos.toFixed(2)} MXN`;
-
-      const pct = Math.min(100, (m.saldoDisponible / 500) * 100);
-      document.getElementById("textoProgresoSpei").textContent =
-        m.saldoDisponible >= 500
-          ? `$${m.saldoDisponible.toFixed(2)} MXN (Mínimo $500.00 cubierto · Eliges monto)`
-          : `$${m.saldoDisponible.toFixed(2)} / $500.00 MXN`;
-      document.getElementById("barraFillSpei").style.width = `${pct}%`;
-
-      const previewBox = document.getElementById("bloquePreviewSpei");
-      const previewTxt = document.getElementById("textoPreviewSpei");
-      const btnSpei = document.getElementById("btnRetiroSpei");
-
-      if (m.saldoDisponible >= 500) {
-        previewBox.classList.remove("oculto");
-        previewTxt.textContent = `Tienes $${m.saldoDisponible.toFixed(2)} MXN disponibles. Toca el botón de abajo para elegir el monto a retirar (desde $500.00 MXN hasta tu total disponible), llenar tus datos de pago y enviarlo a WhatsApp (+1 575 654 8307).`;
-        btnSpei.textContent = `Retirar SPEI ($${m.saldoDisponible.toFixed(2)} MXN disponibles)`;
-      } else {
-        previewBox.classList.add("oculto");
-        btnSpei.textContent = `Retirar SPEI ($500.00 MXN mínimo · Faltan $${(500 - m.saldoDisponible).toFixed(2)})`;
-      }
-
       document.getElementById("cobroHeaderNombre").textContent = user.nombreVisible;
       document.getElementById("cobroHeaderCodigo").textContent = `${user.codigo} · ${user.tipo}`;
-      document.getElementById("cobroResumenVendido").textContent = `$${m.totalVendido.toFixed(2)}`;
-      document.getElementById("cobroResumenComision").textContent = `$${m.totalComisionGanada.toFixed(2)}`;
-      document.getElementById("cobroResumenDisponible").textContent = `$${m.saldoDisponible.toFixed(2)}`;
 
       const selPago = document.getElementById("selectMetodoPago");
       selPago.innerHTML = `
@@ -2162,6 +2187,7 @@
       }
 
       onCambioMetodoPago();
+      actualizarBarraYMetricasSpei(user);
       renderListaVendidos();
       renderFichaEspera();
       renderCatalogo();
@@ -2343,6 +2369,7 @@
         const esInactiva = item.estado === "CANCELADA" || item.estado === "DEVOLUCION";
         const yaConfirmadaTotal = item.estado === "CONFIRMADA";
         const esCongelada = item.estado === "CONGELADA";
+        const comisionCalc = Number(item.comision || Number(item.precio || 0) * 0.1);
 
         const textoConfirmar = esCongelada
           ? "✓ OK"
@@ -2361,7 +2388,7 @@
           <div class="vendido-top">
             <div>
               <div class="vendido-titulo">
-                ${item.nombre} (Talla ${item.talla}) x${cant} · $${Number(item.precio).toFixed(2)} MXN - $${Number(item.comision).toFixed(2)} MXN (10%)
+                ${item.nombre} (Talla ${item.talla}) x${cant} · $${Number(item.precio).toFixed(2)} MXN - $${comisionCalc.toFixed(2)} MXN (10%)
               </div>
               <div class="vendido-sub">
                 ${item.fecha} · ${item.metodo} · Folio ${item.folioVenta}
@@ -2401,8 +2428,9 @@
       if (count >= 7) {
         state.toquesPorItem[itemId] = { count: 0, lastTs: 0 };
         state.itemPendienteOkId = itemId;
+        const comisionCalc = Number(item.comision || Number(item.precio || 0) * 0.1);
         document.getElementById("claveOkDetalleVenta").textContent =
-          `${item.nombre} (Talla ${item.talla}) · $${Number(item.precio).toFixed(2)} MXN · 10% a liberar: $${Number(item.comision).toFixed(2)} MXN`;
+          `${item.nombre} (Talla ${item.talla}) · $${Number(item.precio).toFixed(2)} MXN · 10% a liberar: $${comisionCalc.toFixed(2)} MXN`;
         document.getElementById("inputClaveOkAdmin").value = "";
         document.getElementById("claveOkError").textContent = "";
         document.getElementById("modalClaveOkBackdrop").classList.add("activo");
@@ -2434,17 +2462,20 @@
       const item = (user.productosVendidos || []).find((p) => p.id === itemId);
       if (!item) return;
 
+      const comisionLiberada = Number((Number(item.comision || Number(item.precio || 0) * 0.1)).toFixed(2));
+      item.comision = comisionLiberada;
       item.estado = "CONFIRMADA";
       item.fechaConfirmacionOk = new Date().toLocaleString("es-MX");
 
       guardarRespaldoLocal();
       await sincronizarUsuarioCloud(user);
       cerrarModalClaveOk();
-      renderPerfilCompleto();
+      actualizarBarraYMetricasSpei(user);
+      renderListaVendidos();
 
       const msg = document.getElementById("msgListaVendidos");
       if (msg) {
-        msg.textContent = `✓ OK validado: ${item.nombre} (${item.talla}) confirmado. Comisión de $${Number(item.comision).toFixed(2)} MXN descongelada y liberada.`;
+        msg.textContent = `✓ OK validado: ${item.nombre} (${item.talla}) confirmado. Comisión de $${comisionLiberada.toFixed(2)} MXN sumada a tu saldo disponible.`;
         setTimeout(() => (msg.textContent = ""), 3800);
       }
     };
@@ -2470,7 +2501,8 @@
 
       guardarRespaldoLocal();
       await sincronizarUsuarioCloud(user);
-      renderPerfilCompleto();
+      actualizarBarraYMetricasSpei(user);
+      renderListaVendidos();
       setTimeout(() => (msg.textContent = ""), 3500);
     };
 
@@ -2492,7 +2524,8 @@
 
       guardarRespaldoLocal();
       await sincronizarUsuarioCloud(user);
-      renderPerfilCompleto();
+      actualizarBarraYMetricasSpei(user);
+      renderListaVendidos();
       msg.textContent = `Cancelado: ${item.nombre} (Talla ${item.talla}) x${cant}. Stock restaurado al catálogo y comisión descontada.`;
       setTimeout(() => (msg.textContent = ""), 3500);
     };
@@ -2518,7 +2551,8 @@
 
       guardarRespaldoLocal();
       await sincronizarUsuarioCloud(user);
-      renderPerfilCompleto();
+      actualizarBarraYMetricasSpei(user);
+      renderListaVendidos();
       msg.textContent = `Devolución 12h: ${item.nombre} (Talla ${item.talla}) x${cant} bloqueado en revisión y comisión anulada.`;
 
       const waTexto = encodeURIComponent(
@@ -2540,7 +2574,8 @@
 
       guardarRespaldoLocal();
       await sincronizarUsuarioCloud(user);
-      renderPerfilCompleto();
+      actualizarBarraYMetricasSpei(user);
+      renderListaVendidos();
 
       if (msg) {
         msg.textContent = `Eliminado de la lista: ${eliminada.nombre} (Talla ${eliminada.talla}).`;
@@ -2804,7 +2839,10 @@
 
         guardarRespaldoLocal();
         await sincronizarUsuarioCloud(user);
-        renderPerfilCompleto();
+        actualizarBarraYMetricasSpei(user);
+        renderListaVendidos();
+        renderFichaEspera();
+        renderCatalogo();
         abrirModalTicket(ticketGenerado);
 
         msg.style.color = "#86efac";
