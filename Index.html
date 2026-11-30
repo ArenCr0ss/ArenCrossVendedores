@@ -494,6 +494,10 @@
       gap: 0.45rem;
     }
 
+    .vendido-botones.con-borrar {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
     .vendido-botones button {
       padding: 0.45rem 0.35rem;
       font-size: 0.78rem;
@@ -506,6 +510,18 @@
     .vendido-botones button:disabled {
       opacity: 0.4;
       cursor: not-allowed;
+    }
+
+    .btn-bote {
+      background-color: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45) !important;
+      font-size: 0.92rem !important;
+    }
+
+    .btn-bote:hover {
+      background-color: var(--danger);
+      color: #ffffff;
     }
 
     .saldos-mini-bar {
@@ -1318,6 +1334,16 @@
 
     cargarRespaldoLocal();
 
+    function parsePrecioNumerico(val) {
+      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+      if (typeof val === "string") {
+        const limpio = val.replace(/[^0-9.-]/g, "");
+        const n = Number(limpio);
+        return Number.isFinite(n) ? n : 0;
+      }
+      return 0;
+    }
+
     function normalizarProductoFirestore(docSnap) {
       const d = docSnap.data() || {};
       let tallasObj = {};
@@ -1336,12 +1362,14 @@
         tallasObj = { UNI: 1 };
       }
 
+      const rawPrecio = d.price ?? d.precio ?? d.precioVenta ?? 0;
+
       return {
         id: docSnap.id,
-        nombre: d.nombre || d.titulo || "Producto",
-        categoria: d.categoria || d.tipo || "Tienda",
-        precio: Number(d.precio ?? d.precioVenta ?? 0),
-        imagen: d.imagen || d.foto || d.img || "",
+        nombre: d.name || d.nombre || d.titulo || "Producto",
+        categoria: d.cat || d.categoria || d.tipo || "Tienda",
+        precio: parsePrecioNumerico(rawPrecio),
+        imagen: d.img || d.imagen || d.foto || "",
         tallas: tallasObj,
         bloqueos12h: d.bloqueos12h && typeof d.bloqueos12h === "object" ? d.bloqueos12h : {}
       };
@@ -1533,16 +1561,26 @@
           (p) =>
             `- ${p.folioVenta} | ${p.nombre} (Talla ${p.talla}) x${Number(p.cantidad || 1)} | $${Number(p.precio).toFixed(2)} MXN | 10%: $${Number(p.comision).toFixed(2)} MXN | ${p.estado}`
         )
-        .join("\n");
+        .join("
+");
 
       const resumenTexto =
-        `📊 *CIERRE MENSUAL AUTOMÁTICO ARENCROSS-SHOPSTORE (${registroCierre.mes})*\n` +
-        `• Vendedora: ${user.nombreVisible} (${user.codigo} · ${user.tipo})\n` +
-        `• Fecha cierre: ${registroCierre.fechaCierre}\n` +
-        `• Total vendido: $${Number(registroCierre.totalVendido).toFixed(2)} MXN\n` +
-        `• Total 10% comisión: $${Number(registroCierre.totalComision).toFixed(2)} MXN\n` +
-        `• Total retiros SPEI: $${Number(totalRetirado).toFixed(2)} MXN\n` +
-        (detalleVentas ? `\n*Detalle de ventas:*\n${detalleVentas}` : `\n*Detalle de ventas:* Sin ventas en el mes.`);
+        `📊 *CIERRE MENSUAL AUTOMÁTICO ARENCROSS-SHOPSTORE (${registroCierre.mes})*
+` +
+        `• Vendedora: ${user.nombreVisible} (${user.codigo} · ${user.tipo})
+` +
+        `• Fecha cierre: ${registroCierre.fechaCierre}
+` +
+        `• Total vendido: $${Number(registroCierre.totalVendido).toFixed(2)} MXN
+` +
+        `• Total 10% comisión: $${Number(registroCierre.totalComision).toFixed(2)} MXN
+` +
+        `• Total retiros SPEI: $${Number(totalRetirado).toFixed(2)} MXN
+` +
+        (detalleVentas ? `
+*Detalle de ventas:*
+${detalleVentas}` : `
+*Detalle de ventas:* Sin ventas en el mes.`);
 
       if (db && usuarioAutenticadoFirebase) {
         try {
@@ -2010,12 +2048,18 @@
         msg.textContent = `Retiro ${folio} por $${montoElegido.toFixed(2)} MXN enviado a WhatsApp (+1 575 654 8307) y guardado en el historial. Saldo restante disponible: $${restante.toFixed(2)} MXN.`;
 
         const waTexto = encodeURIComponent(
-          `Hola Admin, soy ${user.nombreVisible} (${user.codigo}). Solicito mi retiro SPEI:\n` +
-            `• Folio: ${folio}\n` +
-            `• Monto retirado: $${montoElegido.toFixed(2)} MXN\n` +
-            `• Saldo restante: $${restante.toFixed(2)} MXN\n` +
-            `• Titular: ${titular}\n` +
-            `• Cuenta SPEI / Tarjeta débito: ${cuenta}\n` +
+          `Hola Admin, soy ${user.nombreVisible} (${user.codigo}). Solicito mi retiro SPEI:
+` +
+            `• Folio: ${folio}
+` +
+            `• Monto retirado: $${montoElegido.toFixed(2)} MXN
+` +
+            `• Saldo restante: $${restante.toFixed(2)} MXN
+` +
+            `• Titular: ${titular}
+` +
+            `• Cuenta SPEI / Tarjeta débito: ${cuenta}
+` +
             `• Teléfono: ${telefono}`
         );
         window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${waTexto}`, "_blank");
@@ -2058,6 +2102,7 @@
           badgeTexto = "Devolución 12h";
         }
 
+        const esCancelada = item.estado === "CANCELADA";
         const esInactiva = item.estado === "CANCELADA" || item.estado === "DEVOLUCION";
         const yaConfirmadaTotal = item.estado === "CONFIRMADA";
         const textoConfirmar =
@@ -2080,7 +2125,7 @@
             </div>
             <span class="badge-estado ${badgeClase}">${badgeTexto}</span>
           </div>
-          <div class="vendido-botones">
+          <div class="vendido-botones ${esCancelada ? "con-borrar" : ""}">
             <button type="button" class="btn-verde" ${yaConfirmadaTotal || esInactiva ? "disabled" : ""} onclick="accionConfirmarProducto('${item.id}')">
               ${textoConfirmar}
             </button>
@@ -2090,11 +2135,35 @@
             <button type="button" class="btn-gris" ${esInactiva ? "disabled" : ""} onclick="accionDevolverProducto('${item.id}')">
               Devolución
             </button>
+            ${
+              esCancelada
+                ? `<button type="button" class="btn-bote" title="Eliminar producto cancelado" onclick="accionEliminarCancelado('${item.id}')">🗑️</button>`
+                : ""
+            }
           </div>
         `;
         cont.appendChild(div);
       });
     }
+
+    window.accionEliminarCancelado = async function (itemId) {
+      const user = state.usuarios[state.usuarioActivoId];
+      const msg = document.getElementById("msgListaVendidos");
+      if (!user) return;
+      const idx = (user.productosVendidos || []).findIndex(
+        (p) => p.id === itemId && p.estado === "CANCELADA"
+      );
+      if (idx === -1) return;
+
+      const eliminado = user.productosVendidos[idx];
+      user.productosVendidos.splice(idx, 1);
+
+      guardarRespaldoLocal();
+      await sincronizarUsuarioCloud(user);
+      renderPerfilCompleto();
+      msg.textContent = `Eliminado de la lista: ${eliminado.nombre} (Talla ${eliminado.talla}).`;
+      setTimeout(() => (msg.textContent = ""), 3000);
+    };
 
     window.accionConfirmarProducto = async function (itemId) {
       const user = state.usuarios[state.usuarioActivoId];
@@ -2424,16 +2493,27 @@
 
       const lineasWa = ticket.items
         .map((i) => `• ${i.cantidad}x ${i.nombre} (Talla ${i.talla}) - $${(Number(i.precio) * Number(i.cantidad)).toFixed(2)} MXN`)
-        .join("\n");
+        .join("
+");
 
       const textoWa = encodeURIComponent(
-        `🧾 *TICKET DE COMPRA - ARENCROSS-SHOPSTORE*\n` +
-          `Folio: *${ticket.folio}*\n` +
-          `Fecha: ${ticket.fecha}\n` +
-          `Atendió: ${ticket.vendedora} (${ticket.codigo})\n` +
-          `Método de pago: ${ticket.metodo}\n\n` +
-          `*Detalle de prendas:*\n${lineasWa}\n\n` +
-          `*TOTAL: $${Number(ticket.total).toFixed(2)} MXN*\n` +
+        `🧾 *TICKET DE COMPRA - ARENCROSS-SHOPSTORE*
+` +
+          `Folio: *${ticket.folio}*
+` +
+          `Fecha: ${ticket.fecha}
+` +
+          `Atendió: ${ticket.vendedora} (${ticket.codigo})
+` +
+          `Método de pago: ${ticket.metodo}
+
+` +
+          `*Detalle de prendas:*
+${lineasWa}
+
+` +
+          `*TOTAL: $${Number(ticket.total).toFixed(2)} MXN*
+` +
           `¡Gracias por tu compra!`
       );
 
