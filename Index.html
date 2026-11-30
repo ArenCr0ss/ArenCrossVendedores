@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -1190,6 +1189,16 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    const firebaseConfig = {
+      apiKey: "AIzaSyCN8ziVdOWwQOEBUscocMJZ8nwrEKgq5_k",
+      authDomain: "arencross-shopstore.firebaseapp.com",
+      projectId: "arencross-shopstore",
+      storageBucket: "arencross-shopstore.firebasestorage.app",
+      messagingSenderId: "392899601831",
+      appId: "1:392899601831:web:e16a439b99b15756074282",
+      measurementId: "G-NTKKRGGL5G"
+    };
+
     const NOVENTA_DIAS_MS = 90 * 24 * 60 * 60 * 1000;
     const DOCE_HORAS_MS = 12 * 60 * 60 * 1000;
     const ADMIN_WHATSAPP = "15756548307";
@@ -1323,6 +1332,8 @@
         });
       } else if (typeof d.stock === "number") {
         tallasObj = { UNI: Math.max(0, Number(d.stock)) };
+      } else {
+        tallasObj = { UNI: 1 };
       }
 
       return {
@@ -1338,7 +1349,8 @@
 
     async function inicializarFirebase() {
       try {
-        const configGlobal = typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null;
+        const configGlobal =
+          typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : firebaseConfig;
         if (!configGlobal) return;
         const app = initializeApp(configGlobal);
         db = getFirestore(app);
@@ -1348,12 +1360,15 @@
           const cred = await signInWithCustomToken(auth, __initial_auth_token);
           usuarioAutenticadoFirebase = cred.user;
         } else {
-          const cred = await signInAnonymously(auth);
-          usuarioAutenticadoFirebase = cred.user;
+          try {
+            const cred = await signInAnonymously(auth);
+            usuarioAutenticadoFirebase = cred.user;
+          } catch (_) {
+            usuarioAutenticadoFirebase = { uid: "public-read" };
+          }
         }
 
-        const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
-        const colRef = collection(db, "artifacts", appId, "public", "data", "productos");
+        const colRef = collection(db, "productos");
 
         onSnapshot(
           colRef,
@@ -1379,8 +1394,7 @@
     async function sincronizarUsuarioCloud(user) {
       if (!db || !usuarioAutenticadoFirebase || !user) return;
       try {
-        const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
-        const ref = doc(db, "artifacts", appId, "public", "data", "vendedoras", user.id);
+        const ref = doc(db, "vendedoras", user.id);
         await setDoc(
           ref,
           {
@@ -1402,8 +1416,7 @@
     async function cargarUsuarioCloudSiExiste(user) {
       if (!db || !usuarioAutenticadoFirebase || !user) return;
       try {
-        const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
-        const ref = doc(db, "artifacts", appId, "public", "data", "vendedoras", user.id);
+        const ref = doc(db, "vendedoras", user.id);
         const snap = await getDoc(ref);
         if (snap.exists()) {
           const remote = snap.data();
@@ -1426,8 +1439,7 @@
     async function descontarStockCloud(prod) {
       if (!db || !usuarioAutenticadoFirebase || !prod) return;
       try {
-        const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
-        const ref = doc(db, "artifacts", appId, "public", "data", "productos", prod.id);
+        const ref = doc(db, "productos", prod.id);
         await setDoc(ref, { tallas: prod.tallas, bloqueos12h: prod.bloqueos12h || {} }, { merge: true });
       } catch (_) {}
     }
@@ -1534,8 +1546,7 @@
 
       if (db && usuarioAutenticadoFirebase) {
         try {
-          const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
-          const cierreDocRef = doc(db, "artifacts", appId, "public", "data", "cierres_mensuales", registroCierre.id);
+          const cierreDocRef = doc(db, "cierres_mensuales", registroCierre.id);
           await setDoc(
             cierreDocRef,
             {
@@ -2815,4 +2826,3 @@
   </script>
 </body>
 </html>
-
