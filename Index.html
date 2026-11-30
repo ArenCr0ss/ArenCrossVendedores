@@ -1233,7 +1233,7 @@
     </div>
   </div>
 
-  <!-- MODAL DE CLAVE PARA DESCONGELAR SALDO FORÁNEO (4 TOQUES EN ✓ OK) -->
+  <!-- MODAL DE CLAVE PARA DESCONGELAR SALDO FORÁNEO (7 TOQUES EN ✓ OK) -->
   <div class="modal-backdrop modal-center" id="modalClaveOkBackdrop" onclick="cerrarModalClaveOkFondo(event)">
     <div class="modal-box">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
@@ -1331,7 +1331,7 @@
     const NOVENTA_DIAS_MS = 90 * 24 * 60 * 60 * 1000;
     const DOCE_HORAS_MS = 12 * 60 * 60 * 1000;
     const ADMIN_WHATSAPP = "15756548307";
-    const CLAVE_BOTON_OK = "1234";
+    const CLAVE_BOTON_OK = "2015";
 
     const CREDENCIALES_FIJAS = [
       { id: "usuario1", num: 1, codigo: "AREN-7492", tipo: "LOCAL", clave: "Aren9421", nombreDefault: "Vendedora 1" },
@@ -2311,7 +2311,7 @@
     };
 
     // =====================================================================
-    // PESTAÑA 2 (COBRO): PRODUCTOS VENDIDOS, ✓ OK (4 TOQUES + CLAVE) Y ELIMINAR
+    // PESTAÑA 2 (COBRO): PRODUCTOS VENDIDOS, ✓ OK (7 TOQUES + CLAVE) Y ELIMINAR
     // =====================================================================
     function renderListaVendidos() {
       const user = state.usuarios[state.usuarioActivoId];
@@ -2404,7 +2404,7 @@
       const count = ahora - prev.lastTs <= 1800 ? prev.count + 1 : 1;
       state.toquesPorItem[itemId] = { count, lastTs: ahora };
 
-      if (count >= 4) {
+      if (count >= 7) {
         state.toquesPorItem[itemId] = { count: 0, lastTs: 0 };
         state.itemPendienteOkId = itemId;
         document.getElementById("claveOkDetalleVenta").textContent =
