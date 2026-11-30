@@ -240,6 +240,11 @@
       color: #ffffff;
     }
 
+    .btn-azul-admin {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
     .card {
       background-color: var(--card);
       border: 1px solid var(--border);
@@ -836,6 +841,26 @@
       font-weight: 800;
       font-size: 0.92rem;
     }
+
+    .aviso-bloqueo-ticket {
+      font-size: 0.76rem;
+      color: #fde68a;
+      background-color: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .aviso-enviado-ticket {
+      font-size: 0.76rem;
+      color: #86efac;
+      background-color: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      margin-bottom: 0.55rem;
+    }
   </style>
 </head>
 <body>
@@ -1231,27 +1256,31 @@
     </div>
   </div>
 
-  <!-- MODAL DE TICKET DE VENTA AUTOMÁTICO (WHATSAPP / PDF) -->
+  <!-- MODAL DE TICKET DE VENTA AUTOMÁTICO (QUEDA EN LA APP HASTA ENVIAR CON BOTÓN AZUL) -->
   <div class="modal-backdrop modal-center" id="modalTicketBackdrop" onclick="cerrarModalTicketFondo(event)">
     <div class="modal-box">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <strong style="color: var(--success); font-size: 0.98rem;">✓ Venta confirmada · Ticket listo</strong>
-        <button type="button" class="btn btn-sec" style="padding: 0.3rem 0.6rem; font-size: 0.76rem;" onclick="cerrarModalTicket()">Cerrar</button>
+        <button type="button" id="btnCerrarTicketModal" class="btn btn-sec" style="padding: 0.3rem 0.6rem; font-size: 0.76rem;" onclick="cerrarModalTicket()">Cerrar</button>
       </div>
 
       <div class="ticket-paper" id="ticketVisualContenido"></div>
 
+      <div id="estadoEnvioAdminTicket" class="aviso-bloqueo-ticket">
+        Debes tocar el <strong>botón azul</strong> para enviar la venta al administrador (+1 575 654 8307) antes de poder cerrar esta pantalla.
+      </div>
+
       <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <button type="button" id="btnEnviarAdminAzul" class="btn btn-azul-admin" style="width: 100%;" onclick="enviarVentaAdministradorAzul()">
+          Enviar a Administrador (+1 575 654 8307)
+        </button>
         <a id="btnTicketWhatsapp" class="btn btn-verde" style="width: 100%;" href="#" target="_blank" rel="noopener">
           Enviar Ticket por WhatsApp
         </a>
-        <a id="btnAvisoAdminWhatsapp" class="btn" style="width: 100%;" href="#" target="_blank" rel="noopener">
-          Avisar venta a Admin (+1 575 654 8307)
-        </a>
-        <button type="button" class="btn btn-sec" style="width: 100%;" onclick="imprimirTicketPDF()">
+        <button type="button" class="btn" style="width: 100%;" onclick="imprimirTicketPDF()">
           Imprimir / Guardar Ticket PDF
         </button>
-        <button type="button" class="btn btn-sec" style="width: 100%;" onclick="irACobroDesdeTicket()">
+        <button type="button" id="btnIrACobroTicket" class="btn btn-sec" style="width: 100%;" onclick="irACobroDesdeTicket()">
           Ver listado en 2. Cobro
         </button>
       </div>
@@ -1358,6 +1387,7 @@
       productoVisorId: null,
       usuarioEditandoPortadaId: null,
       ultimoTicket: null,
+      enviadoAdminTicket: false,
       itemPendienteOkId: null,
       toquesPorItem: {},
       procesandoVenta: false,
@@ -1643,7 +1673,6 @@
         items.reduce((acc, i) => acc + estimarPesoPrendaKg(i) * Number(i.cantidad || 1), 0).toFixed(2)
       );
 
-      // Si es 1 sola pieza individual:
       if (totalPiezas === 1) {
         const unico = items[0];
         const txt = `${unico.nombre || ""} ${unico.categoria || ""}`.toLowerCase();
@@ -1668,7 +1697,6 @@
         };
       }
 
-      // 2 o más piezas: por peso/kilo
       if (pesoTotal <= 1.0) {
         return {
           costo: 140,
@@ -2048,7 +2076,6 @@
         if (p.estado === "CONFIRMADA") {
           comisionConfirmada += com;
         } else if (p.estado === "CONGELADA") {
-          // Saldo congelado para foráneas hasta que se marque OK
           comisionPendienteAbonos += com;
         } else if (p.estado === "PENDIENTE") {
           const pagsTot = Number(p.parcialidadesTotal || 1);
@@ -2780,39 +2807,23 @@
           items: itemsTicket,
           subtotalPrendas,
           envio: infoEnvio,
+          comisionTotal,
           total: totalCobrar
         };
 
         state.cuenta = [];
         state.ultimoTicket = ticketGenerado;
+        state.enviadoAdminTicket = false;
 
         guardarRespaldoLocal();
         await sincronizarUsuarioCloud(user);
         renderPerfilCompleto();
         abrirModalTicket(ticketGenerado);
 
-        if (esForanea) {
-          const lineasAviso = itemsTicket
-            .map((i) => `• ${i.cantidad}x ${i.nombre} (Talla ${i.talla}) - $${(Number(i.precio) * Number(i.cantidad)).toFixed(2)} MXN`)
-            .join("\n");
-          const envioAviso = infoEnvio.activo
-            ? `\nEnvío Cd. Juárez: $${Number(infoEnvio.costo).toFixed(2)} MXN · Colonia: ${infoEnvio.colonia}, CP ${infoEnvio.cp} (${infoEnvio.descripcion})`
-            : `\nEnvío: No aplica ($0.00 MXN)`;
-          const textoAdmin = encodeURIComponent(
-            `🔔 *NUEVA VENTA FORÁNEA (SALDO CONGELADO) - ARENCROSS*\n` +
-              `Folio: *${folioVenta}*\n` +
-              `Vendedora: ${user.nombreVisible} (${user.codigo})\n` +
-              `Pago: ${metodoEtiqueta}\n` +
-              `Prendas:\n${lineasAviso}${envioAviso}\n` +
-              `*Total venta: $${totalCobrar.toFixed(2)} MXN* (10% congelado: $${comisionTotal.toFixed(2)} MXN)`
-          );
-          window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${textoAdmin}`, "_blank");
-        }
-
         msg.style.color = "#86efac";
         msg.textContent = esForanea
-          ? `Venta foránea ${folioVenta} registrada ($${totalCobrar.toFixed(2)} MXN). Su 10% queda congelado hasta tu OK y se abrió el aviso a WhatsApp.`
-          : `Venta ${folioVenta} confirmada ($${totalCobrar.toFixed(2)} MXN), inventario descontado y enviada a 2. Cobro.`;
+          ? `Venta foránea ${folioVenta} registrada ($${totalCobrar.toFixed(2)} MXN). Su 10% queda congelado hasta tu OK; envíala al administrador con el botón azul.`
+          : `Venta ${folioVenta} confirmada ($${totalCobrar.toFixed(2)} MXN) y enviada a 2. Cobro. Envíala al administrador con el botón azul.`;
       } finally {
         state.procesandoVenta = false;
         if (btn) btn.disabled = false;
@@ -2820,8 +2831,55 @@
     };
 
     // =====================================================================
-    // TICKET DE VENTA (WHATSAPP Y PDF)
+    // TICKET DE VENTA (QUEDA EN LA APP HASTA TOCAR BOTÓN AZUL DE ADMIN)
     // =====================================================================
+    function construirMensajeAdminTicket(ticket) {
+      const lineasAviso = ticket.items
+        .map((i) => `• ${i.cantidad}x ${i.nombre} (Talla ${i.talla}) - $${(Number(i.precio) * Number(i.cantidad)).toFixed(2)} MXN`)
+        .join("\n");
+
+      const envioAviso = ticket.envio?.activo
+        ? `\nSubtotal prendas: $${Number(ticket.subtotalPrendas).toFixed(2)} MXN\nEnvío Cd. Juárez (${ticket.envio.colonia}, CP ${ticket.envio.cp}): $${Number(ticket.envio.costo).toFixed(2)} MXN (${ticket.envio.descripcion})`
+        : `\nEnvío: No aplica ($0.00 MXN)`;
+
+      const notaEstado =
+        ticket.tipoVendedora === "NACIONAL"
+          ? `\n10% congelado hasta validación OK: $${Number(ticket.comisionTotal || 0).toFixed(2)} MXN`
+          : `\n10% de comisión: $${Number(ticket.comisionTotal || 0).toFixed(2)} MXN`;
+
+      return (
+        `🔔 *NUEVA VENTA - ARENCROSS-SHOPSTORE*\n` +
+        `Folio: *${ticket.folio}*\n` +
+        `Fecha: ${ticket.fecha}\n` +
+        `Vendedora: ${ticket.vendedora} (${ticket.codigo} · ${ticket.tipoVendedora})\n` +
+        `Pago: ${ticket.metodo}\n` +
+        `Detalle:\n${lineasAviso}${envioAviso}\n` +
+        `*TOTAL VENTA: $${Number(ticket.total).toFixed(2)} MXN*${notaEstado}`
+      );
+    }
+
+    function actualizarEstadoVisualCierreTicket() {
+      const avisoEl = document.getElementById("estadoEnvioAdminTicket");
+      const btnCerrar = document.getElementById("btnCerrarTicketModal");
+      const btnCobro = document.getElementById("btnIrACobroTicket");
+      const btnAzul = document.getElementById("btnEnviarAdminAzul");
+      if (!avisoEl || !btnCerrar || !btnCobro || !btnAzul) return;
+
+      if (state.enviadoAdminTicket) {
+        avisoEl.className = "aviso-enviado-ticket";
+        avisoEl.innerHTML = `✓ Enviado al administrador (+1 575 654 8307). Ya puedes cerrar esta pantalla.`;
+        btnCerrar.disabled = false;
+        btnCobro.disabled = false;
+        btnAzul.textContent = "✓ Enviado al Administrador (Reenviar WA)";
+      } else {
+        avisoEl.className = "aviso-bloqueo-ticket";
+        avisoEl.innerHTML = `Debes tocar el <strong>botón azul</strong> para enviar la venta al administrador (+1 575 654 8307) antes de poder cerrar esta pantalla.`;
+        btnCerrar.disabled = true;
+        btnCobro.disabled = true;
+        btnAzul.textContent = "Enviar a Administrador (+1 575 654 8307)";
+      }
+    }
+
     function abrirModalTicket(ticket) {
       if (!ticket) return;
       const box = document.getElementById("ticketVisualContenido");
@@ -2897,29 +2955,44 @@
           `¡Gracias por tu compra!`
       );
 
-      const textoAdmin = encodeURIComponent(
-        `🔔 *AVISO DE VENTA - ARENCROSS-SHOPSTORE*\n` +
-          `Folio: *${ticket.folio}*\n` +
-          `Vendedora: ${ticket.vendedora} (${ticket.codigo} · ${ticket.tipoVendedora})\n` +
-          `Pago: ${ticket.metodo}\n` +
-          `Detalle:\n${lineasWa}${envioWaLine}\n` +
-          `*TOTAL: $${Number(ticket.total).toFixed(2)} MXN*`
-      );
-
       document.getElementById("btnTicketWhatsapp").href = `https://wa.me/?text=${textoWa}`;
-      document.getElementById("btnAvisoAdminWhatsapp").href = `https://wa.me/${ADMIN_WHATSAPP}?text=${textoAdmin}`;
+      actualizarEstadoVisualCierreTicket();
       document.getElementById("modalTicketBackdrop").classList.add("activo");
     }
 
+    window.enviarVentaAdministradorAzul = function () {
+      const ticket = state.ultimoTicket;
+      if (!ticket) return;
+
+      const textoAdmin = encodeURIComponent(construirMensajeAdminTicket(ticket));
+      state.enviadoAdminTicket = true;
+      actualizarEstadoVisualCierreTicket();
+      window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${textoAdmin}`, "_blank");
+    };
+
     window.cerrarModalTicket = function () {
+      if (!state.enviadoAdminTicket) {
+        actualizarEstadoVisualCierreTicket();
+        return;
+      }
       document.getElementById("modalTicketBackdrop").classList.remove("activo");
     };
 
     window.cerrarModalTicketFondo = function (ev) {
-      if (ev.target.id === "modalTicketBackdrop") cerrarModalTicket();
+      if (ev.target.id === "modalTicketBackdrop") {
+        if (!state.enviadoAdminTicket) {
+          actualizarEstadoVisualCierreTicket();
+          return;
+        }
+        cerrarModalTicket();
+      }
     };
 
     window.irACobroDesdeTicket = function () {
+      if (!state.enviadoAdminTicket) {
+        actualizarEstadoVisualCierreTicket();
+        return;
+      }
       cerrarModalTicket();
       cambiarTab(2);
     };
