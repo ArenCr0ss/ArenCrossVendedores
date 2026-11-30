@@ -476,6 +476,12 @@
       border: 1px solid rgba(245, 158, 11, 0.4);
     }
 
+    .est-congelada {
+      background-color: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
     .est-cancelada {
       background-color: rgba(239, 68, 68, 0.16);
       color: #fca5a5;
@@ -490,13 +496,13 @@
 
     .vendido-botones {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.45rem;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.4rem;
     }
 
     .vendido-botones button {
-      padding: 0.45rem 0.35rem;
-      font-size: 0.78rem;
+      padding: 0.45rem 0.3rem;
+      font-size: 0.75rem;
       border-radius: 7px;
       font-weight: 700;
       border: none;
@@ -506,6 +512,12 @@
     .vendido-botones button:disabled {
       opacity: 0.4;
       cursor: not-allowed;
+    }
+
+    .btn-eliminar-fila {
+      background-color: #7f1d1d;
+      color: #fecaca;
+      border: 1px solid #ef4444 !important;
     }
 
     .saldos-mini-bar {
@@ -544,7 +556,7 @@
     }
 
     /* =====================================================================
-       PESTAÑA 3: FICHA DE PAGO EN ESPERA + CATÁLOGO EN CUADRITOS
+       PESTAÑA 3: FICHA DE PAGO EN ESPERA + ENVÍO + CATÁLOGO EN CUADRITOS
        ===================================================================== */
     .ficha-espera-card {
       background-color: var(--card);
@@ -610,6 +622,43 @@
     .btn-qty:hover {
       border-color: var(--accent);
       color: var(--accent);
+    }
+
+    .envio-box-ficha {
+      margin-top: 0.6rem;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem;
+    }
+
+    .envio-toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .envio-toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .envio-campos-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 0.55rem;
+    }
+
+    .envio-detalle-txt {
+      margin-top: 0.5rem;
+      font-size: 0.78rem;
+      color: #7dd3fc;
     }
 
     .grid-catalogo {
@@ -857,7 +906,7 @@
               <strong id="kpiSaldoDisponible">$0.00 MXN</strong>
             </div>
             <div class="kpi-box warn">
-              <small>Pendiente por abonos</small>
+              <small>Pendiente por abonos / congelado</small>
               <strong id="kpiSaldoPendiente">$0.00 MXN</strong>
             </div>
             <div class="kpi-box info" style="grid-column: span 2;">
@@ -953,7 +1002,7 @@
               <strong>2. Comisión del 10%:</strong> Recibes el 10% sobre tus ventas confirmadas. En ventas a parcialidades, tu 10% se libera progresivamente conforme se confirman y liquidan los abonos.
             </li>
             <li>
-              <strong>3. Local (1–5) vs Nacional (6–15):</strong> Las vendedoras Locales (1–5) operan con Contado/Efectivo y A Pagos (1, 2 o 3 parcialidades). Las vendedoras Nacionales (6–15) operan únicamente con Efectivo y Tarjeta en pago único.
+              <strong>3. Local (1–5) vs Nacional (6–15):</strong> Las vendedoras Locales (1–5) operan con Contado/Efectivo y A Pagos (1, 2 o 3 parcialidades). Las vendedoras Nacionales (6–15) operan únicamente con Efectivo y Tarjeta en pago único, y su 10% queda congelado hasta recibir la validación OK.
             </li>
             <li>
               <strong>4. Retiro SPEI (mínimo $500 MXN, monto a elegir sin límite):</strong> Al acumular $500.00 MXN o más de tu 10% disponible, puedes elegir exactamente qué monto retirar (desde $500.00 MXN hasta el total de tu saldo disponible) ingresando nombre completo del titular, cuenta SPEI o tarjeta de débito y número de teléfono. Se envía el aviso a WhatsApp (+1 575 654 8307), se guarda el registro en tu historial y se descuenta el monto retirado de tu saldo disponible.
@@ -983,7 +1032,7 @@
           </div>
         </div>
 
-        <!-- LISTA GUARDADA DE PRODUCTOS VENDIDOS + BOTONES VERDE / ROJO / GRIS -->
+        <!-- LISTA GUARDADA DE PRODUCTOS VENDIDOS + BOTONES VERDE / ROJO / GRIS / ELIMINAR -->
         <div class="card" style="margin-bottom: 0.75rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.65rem;">
             <strong style="font-size: 0.95rem; color: var(--accent);">Productos vendidos</strong>
@@ -1035,9 +1084,34 @@
           <div id="listaFichaEspera"></div>
 
           <div id="fichaControlesCierre" class="oculto" style="margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid var(--border);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <!-- BOTONCITO DE ENVÍO DESDE CD. JUÁREZ A MÉXICO -->
+            <div class="envio-box-ficha">
+              <label class="envio-toggle-row" for="checkConEnvio">
+                <div>
+                  <strong style="font-size: 0.86rem; color: var(--text);">Con envío (Cd. Juárez → México)</strong>
+                  <div style="font-size: 0.72rem; color: var(--muted);">1 camisa $66 · 1 tenis $80 · 1 kg $140 · 2 kg $240</div>
+                </div>
+                <input type="checkbox" id="checkConEnvio" onchange="onToggleConEnvio()" />
+              </label>
+
+              <div id="bloqueDatosEnvio" class="oculto">
+                <div class="envio-campos-grid">
+                  <div>
+                    <label class="field-label" for="inputEnvioColonia" style="margin-top: 0.2rem;">Colonia destino</label>
+                    <input class="input-std" type="text" id="inputEnvioColonia" placeholder="Ej. Centro / Roma" oninput="actualizarResumenFicha()" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="inputEnvioCP" style="margin-top: 0.2rem;">Código Postal</label>
+                    <input class="input-std" type="text" id="inputEnvioCP" maxlength="5" placeholder="Ej. 06700" oninput="actualizarResumenFicha()" />
+                  </div>
+                </div>
+                <div class="envio-detalle-txt" id="detalleCalculoEnvio"></div>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem; margin-bottom: 0.5rem;">
               <div>
-                <span style="font-size: 0.85rem; color: var(--muted);">Total de la ficha:</span>
+                <span style="font-size: 0.85rem; color: var(--muted);">Total a pagar:</span>
                 <div style="font-size: 0.75rem; color: var(--accent);" id="fichaComisionPreview">Tu 10%: $0.00 MXN</div>
               </div>
               <strong id="totalFichaEsperaTexto" style="font-size: 1.18rem; color: var(--success);">$0.00 MXN</strong>
@@ -1134,6 +1208,29 @@
     </div>
   </div>
 
+  <!-- MODAL DE CLAVE PARA DESCONGELAR SALDO FORÁNEO (4 TOQUES EN ✓ OK) -->
+  <div class="modal-backdrop modal-center" id="modalClaveOkBackdrop" onclick="cerrarModalClaveOkFondo(event)">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+        <strong style="color: var(--accent); font-size: 0.96rem;">Validar pago recibido (✓ OK)</strong>
+        <button type="button" class="btn btn-sec" style="padding: 0.3rem 0.6rem; font-size: 0.76rem;" onclick="cerrarModalClaveOk()">Cerrar</button>
+      </div>
+      <p id="claveOkDetalleVenta" style="font-size: 0.8rem; color: var(--muted); margin-bottom: 0.5rem;"></p>
+
+      <label class="field-label" for="inputClaveOkAdmin" style="margin-top: 0.2rem;">Contraseña de confirmación</label>
+      <div class="pass-wrap">
+        <input type="password" id="inputClaveOkAdmin" placeholder="Ingresa la contraseña" onkeydown="if(event.key==='Enter') validarClaveYConfirmarOk()" />
+        <button type="button" class="btn-ojito" onclick="togglePassInput('inputClaveOkAdmin', this)">👁</button>
+      </div>
+      <p id="claveOkError" class="msg-error" style="margin-top: 0.4rem;"></p>
+
+      <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem;">
+        <button type="button" class="btn btn-verde" style="flex: 1;" onclick="validarClaveYConfirmarOk()">✓ OK y liberar 10%</button>
+        <button type="button" class="btn btn-sec" onclick="cerrarModalClaveOk()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL DE TICKET DE VENTA AUTOMÁTICO (WHATSAPP / PDF) -->
   <div class="modal-backdrop modal-center" id="modalTicketBackdrop" onclick="cerrarModalTicketFondo(event)">
     <div class="modal-box">
@@ -1148,7 +1245,10 @@
         <a id="btnTicketWhatsapp" class="btn btn-verde" style="width: 100%;" href="#" target="_blank" rel="noopener">
           Enviar Ticket por WhatsApp
         </a>
-        <button type="button" class="btn" style="width: 100%;" onclick="imprimirTicketPDF()">
+        <a id="btnAvisoAdminWhatsapp" class="btn" style="width: 100%;" href="#" target="_blank" rel="noopener">
+          Avisar venta a Admin (+1 575 654 8307)
+        </a>
+        <button type="button" class="btn btn-sec" style="width: 100%;" onclick="imprimirTicketPDF()">
           Imprimir / Guardar Ticket PDF
         </button>
         <button type="button" class="btn btn-sec" style="width: 100%;" onclick="irACobroDesdeTicket()">
@@ -1202,6 +1302,7 @@
     const NOVENTA_DIAS_MS = 90 * 24 * 60 * 60 * 1000;
     const DOCE_HORAS_MS = 12 * 60 * 60 * 1000;
     const ADMIN_WHATSAPP = "15756548307";
+    const CLAVE_BOTON_OK = "1234";
 
     const CREDENCIALES_FIJAS = [
       { id: "usuario1", num: 1, codigo: "AREN-7492", tipo: "LOCAL", clave: "Aren9421", nombreDefault: "Vendedora 1" },
@@ -1257,6 +1358,8 @@
       productoVisorId: null,
       usuarioEditandoPortadaId: null,
       ultimoTicket: null,
+      itemPendienteOkId: null,
+      toquesPorItem: {},
       procesandoVenta: false,
       procesandoRetiro: false
     };
@@ -1331,14 +1434,12 @@
       const d = docSnap.data() || {};
       const productoAgotado = Boolean(d.soldOut);
 
-      // 1. Tallas marcadas como agotadas en la tienda grande (prioridad absoluta)
       const soldOutSizesSet = new Set(
         Array.isArray(d.soldOutSizes)
           ? d.soldOutSizes.map((s) => normalizarClaveTalla(s)).filter(Boolean)
           : []
       );
 
-      // 2. Mapa de unidades exactas guardadas en unitsBySize o tallas
       const mapaUnidades = {};
       const fuentesUnidades = [d.unitsBySize, d.tallas];
       fuentesUnidades.forEach((fuente) => {
@@ -1354,7 +1455,6 @@
         }
       });
 
-      // 3. Lista oficial de tallas que muestra la tienda grande (d.sizes)
       const tallasOficiales = Array.isArray(d.sizes) && d.sizes.length > 0
         ? d.sizes.map((s) => normalizarClaveTalla(s)).filter(Boolean)
         : Object.keys(mapaUnidades);
@@ -1368,7 +1468,6 @@
           } else if (k in mapaUnidades) {
             tallasObj[k] = mapaUnidades[k];
           } else {
-            // Si la talla está activa en la tienda grande pero sin número explícito, toma 1 pieza disponible
             tallasObj[k] = 1;
           }
         });
@@ -1515,6 +1614,83 @@
       } catch (err) {
         console.error("Error sincronizando stock con tienda grande:", err);
       }
+    }
+
+    // =====================================================================
+    // CÁLCULO DE ENVÍO DESDE CIUDAD JUÁREZ A MÉXICO
+    // =====================================================================
+    function estimarPesoPrendaKg(item) {
+      const txt = `${item.nombre || ""} ${item.categoria || ""}`.toLowerCase();
+      if (txt.includes("tenis") || txt.includes("calzado") || txt.includes("zapato")) {
+        return 0.85;
+      }
+      if (txt.includes("malla") || txt.includes("legging") || txt.includes("pantalon") || txt.includes("short")) {
+        return 0.35;
+      }
+      if (txt.includes("playera") || txt.includes("camisa") || txt.includes("blusa") || txt.includes("top")) {
+        return 0.25;
+      }
+      return 0.30;
+    }
+
+    function calcularEnvioPedido(items) {
+      if (!Array.isArray(items) || items.length === 0) {
+        return { costo: 0, pesoTotal: 0, descripcion: "Sin envío" };
+      }
+
+      const totalPiezas = items.reduce((acc, i) => acc + Number(i.cantidad || 1), 0);
+      const pesoTotal = Number(
+        items.reduce((acc, i) => acc + estimarPesoPrendaKg(i) * Number(i.cantidad || 1), 0).toFixed(2)
+      );
+
+      // Si es 1 sola pieza individual:
+      if (totalPiezas === 1) {
+        const unico = items[0];
+        const txt = `${unico.nombre || ""} ${unico.categoria || ""}`.toLowerCase();
+        if (txt.includes("playera") || txt.includes("camisa") || txt.includes("blusa")) {
+          return {
+            costo: 66,
+            pesoTotal,
+            descripcion: `1 camisa individual (${pesoTotal} kg) · $66.00 MXN`
+          };
+        }
+        if (txt.includes("tenis") || txt.includes("calzado") || txt.includes("zapato")) {
+          return {
+            costo: 80,
+            pesoTotal,
+            descripcion: `1 par de tenis individual (${pesoTotal} kg) · $80.00 MXN`
+          };
+        }
+        return {
+          costo: 140,
+          pesoTotal,
+          descripcion: `Paquete hasta 1 kg (${pesoTotal} kg) · $140.00 MXN`
+        };
+      }
+
+      // 2 o más piezas: por peso/kilo
+      if (pesoTotal <= 1.0) {
+        return {
+          costo: 140,
+          pesoTotal,
+          descripcion: `${totalPiezas} piezas · Paquete hasta 1 kg (${pesoTotal} kg) · $140.00 MXN`
+        };
+      }
+      if (pesoTotal <= 2.0) {
+        return {
+          costo: 240,
+          pesoTotal,
+          descripcion: `${totalPiezas} piezas · Paquete hasta 2 kg (${pesoTotal} kg) · $240.00 MXN`
+        };
+      }
+
+      const kilosExtra = Math.ceil(pesoTotal - 2.0);
+      const costoExtra = 240 + kilosExtra * 100;
+      return {
+        costo: costoExtra,
+        pesoTotal,
+        descripcion: `${totalPiezas} piezas · ${pesoTotal} kg (${2 + kilosExtra} kg) · $${costoExtra.toFixed(2)} MXN`
+      };
     }
 
     // =====================================================================
@@ -1690,7 +1866,6 @@
         user.cierresMensuales = user.cierresMensuales || [];
         user.cierresMensuales.unshift(registroCierre);
 
-        // Reiniciar mes activo a $0.00 MXN para el nuevo mes
         user.mesActivo = mesHoy;
         user.ventas = [];
         user.productosVendidos = [];
@@ -1852,7 +2027,7 @@
     };
 
     // =====================================================================
-    // CÁLCULO DE MÉTRICAS Y SALDO DISPONIBLE SPEI
+    // CÁLCULO DE MÉTRICAS Y SALDO DISPONIBLE SPEI (CONGELADO EN FORÁNEAS)
     // =====================================================================
     function calcularMetricasUsuario(user) {
       const mesActual = user.mesActivo || obtenerClaveMes();
@@ -1872,6 +2047,9 @@
 
         if (p.estado === "CONFIRMADA") {
           comisionConfirmada += com;
+        } else if (p.estado === "CONGELADA") {
+          // Saldo congelado para foráneas hasta que se marque OK
+          comisionPendienteAbonos += com;
         } else if (p.estado === "PENDIENTE") {
           const pagsTot = Number(p.parcialidadesTotal || 1);
           const pagsPag = Number(p.parcialidadesPagadas || 1);
@@ -1951,10 +2129,17 @@
         `;
       } else {
         selPago.innerHTML = `
-          <option value="Efectivo">Efectivo (Pago único)</option>
-          <option value="Tarjeta">Tarjeta (Pago único)</option>
+          <option value="Efectivo">Efectivo (10% congelado hasta OK)</option>
+          <option value="Tarjeta">Tarjeta (10% congelado hasta OK)</option>
         `;
       }
+
+      const chkEnvio = document.getElementById("checkConEnvio");
+      if (chkEnvio) {
+        chkEnvio.checked = user.tipo === "NACIONAL";
+        onToggleConEnvio();
+      }
+
       onCambioMetodoPago();
       renderListaVendidos();
       renderFichaEspera();
@@ -2099,7 +2284,7 @@
     };
 
     // =====================================================================
-    // PESTAÑA 2 (COBRO): PRODUCTOS VENDIDOS Y BOTONES VERDE / ROJO / GRIS
+    // PESTAÑA 2 (COBRO): PRODUCTOS VENDIDOS, ✓ OK (4 TOQUES + CLAVE) Y ELIMINAR
     // =====================================================================
     function renderListaVendidos() {
       const user = state.usuarios[state.usuarioActivoId];
@@ -2123,6 +2308,9 @@
         if (item.estado === "PENDIENTE") {
           badgeClase = "est-pendiente";
           badgeTexto = `Parcialidad ${item.parcialidadesPagadas}/${item.parcialidadesTotal}`;
+        } else if (item.estado === "CONGELADA") {
+          badgeClase = "est-congelada";
+          badgeTexto = "Congelada (OK)";
         } else if (item.estado === "CANCELADA") {
           badgeClase = "est-cancelada";
           badgeTexto = "Cancelada";
@@ -2133,10 +2321,17 @@
 
         const esInactiva = item.estado === "CANCELADA" || item.estado === "DEVOLUCION";
         const yaConfirmadaTotal = item.estado === "CONFIRMADA";
-        const textoConfirmar =
-          item.estado === "PENDIENTE"
-            ? `Confirmar (${Number(item.parcialidadesPagadas) + 1}/${item.parcialidadesTotal})`
-            : "Confirmar";
+        const esCongelada = item.estado === "CONGELADA";
+
+        const textoConfirmar = esCongelada
+          ? "✓ OK"
+          : item.estado === "PENDIENTE"
+          ? `Confirmar (${Number(item.parcialidadesPagadas) + 1}/${item.parcialidadesTotal})`
+          : "Confirmar";
+
+        const handlerConfirmar = esCongelada
+          ? `toqueBotonOkForaneo('${item.id}')`
+          : `accionConfirmarProducto('${item.id}')`;
 
         const cant = Number(item.cantidad || 1);
         const div = document.createElement("div");
@@ -2154,7 +2349,7 @@
             <span class="badge-estado ${badgeClase}">${badgeTexto}</span>
           </div>
           <div class="vendido-botones">
-            <button type="button" class="btn-verde" ${yaConfirmadaTotal || esInactiva ? "disabled" : ""} onclick="accionConfirmarProducto('${item.id}')">
+            <button type="button" class="btn-verde" ${yaConfirmadaTotal || esInactiva ? "disabled" : ""} onclick="${handlerConfirmar}">
               ${textoConfirmar}
             </button>
             <button type="button" class="btn-rojo" ${esInactiva ? "disabled" : ""} onclick="accionCancelarProducto('${item.id}')">
@@ -2163,17 +2358,81 @@
             <button type="button" class="btn-gris" ${esInactiva ? "disabled" : ""} onclick="accionDevolverProducto('${item.id}')">
               Devolución
             </button>
+            <button type="button" class="btn-eliminar-fila" onclick="accionEliminarFilaVendido('${item.id}')">
+              Eliminar
+            </button>
           </div>
         `;
         cont.appendChild(div);
       });
     }
 
+    window.toqueBotonOkForaneo = function (itemId) {
+      const user = state.usuarios[state.usuarioActivoId];
+      const item = (user?.productosVendidos || []).find((p) => p.id === itemId);
+      if (!item || item.estado !== "CONGELADA") return;
+
+      const ahora = Date.now();
+      const prev = state.toquesPorItem[itemId] || { count: 0, lastTs: 0 };
+      const count = ahora - prev.lastTs <= 1800 ? prev.count + 1 : 1;
+      state.toquesPorItem[itemId] = { count, lastTs: ahora };
+
+      if (count >= 4) {
+        state.toquesPorItem[itemId] = { count: 0, lastTs: 0 };
+        state.itemPendienteOkId = itemId;
+        document.getElementById("claveOkDetalleVenta").textContent =
+          `${item.nombre} (Talla ${item.talla}) · $${Number(item.precio).toFixed(2)} MXN · 10% a liberar: $${Number(item.comision).toFixed(2)} MXN`;
+        document.getElementById("inputClaveOkAdmin").value = "";
+        document.getElementById("claveOkError").textContent = "";
+        document.getElementById("modalClaveOkBackdrop").classList.add("activo");
+        setTimeout(() => document.getElementById("inputClaveOkAdmin")?.focus(), 60);
+      }
+    };
+
+    window.cerrarModalClaveOk = function () {
+      state.itemPendienteOkId = null;
+      document.getElementById("modalClaveOkBackdrop").classList.remove("activo");
+    };
+
+    window.cerrarModalClaveOkFondo = function (ev) {
+      if (ev.target.id === "modalClaveOkBackdrop") cerrarModalClaveOk();
+    };
+
+    window.validarClaveYConfirmarOk = async function () {
+      const user = state.usuarios[state.usuarioActivoId];
+      const itemId = state.itemPendienteOkId;
+      const claveEscrita = (document.getElementById("inputClaveOkAdmin")?.value || "").trim();
+      const err = document.getElementById("claveOkError");
+
+      if (!user || !itemId) return;
+      if (claveEscrita !== CLAVE_BOTON_OK) {
+        err.textContent = "Contraseña incorrecta.";
+        return;
+      }
+
+      const item = (user.productosVendidos || []).find((p) => p.id === itemId);
+      if (!item) return;
+
+      item.estado = "CONFIRMADA";
+      item.fechaConfirmacionOk = new Date().toLocaleString("es-MX");
+
+      guardarRespaldoLocal();
+      await sincronizarUsuarioCloud(user);
+      cerrarModalClaveOk();
+      renderPerfilCompleto();
+
+      const msg = document.getElementById("msgListaVendidos");
+      if (msg) {
+        msg.textContent = `✓ OK validado: ${item.nombre} (${item.talla}) confirmado. Comisión de $${Number(item.comision).toFixed(2)} MXN descongelada y liberada.`;
+        setTimeout(() => (msg.textContent = ""), 3800);
+      }
+    };
+
     window.accionConfirmarProducto = async function (itemId) {
       const user = state.usuarios[state.usuarioActivoId];
       const msg = document.getElementById("msgListaVendidos");
       const item = (user.productosVendidos || []).find((p) => p.id === itemId);
-      if (!item || item.estado === "CANCELADA" || item.estado === "DEVOLUCION") return;
+      if (!item || item.estado === "CANCELADA" || item.estado === "DEVOLUCION" || item.estado === "CONGELADA") return;
 
       if (item.estado === "PENDIENTE") {
         item.parcialidadesPagadas = Number(item.parcialidadesPagadas || 1) + 1;
@@ -2247,8 +2506,29 @@
       window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${waTexto}`, "_blank");
     };
 
+    window.accionEliminarFilaVendido = async function (itemId) {
+      const user = state.usuarios[state.usuarioActivoId];
+      const msg = document.getElementById("msgListaVendidos");
+      if (!user) return;
+
+      const idx = (user.productosVendidos || []).findIndex((p) => p.id === itemId);
+      if (idx === -1) return;
+
+      const eliminada = user.productosVendidos[idx];
+      user.productosVendidos.splice(idx, 1);
+
+      guardarRespaldoLocal();
+      await sincronizarUsuarioCloud(user);
+      renderPerfilCompleto();
+
+      if (msg) {
+        msg.textContent = `Eliminado de la lista: ${eliminada.nombre} (Talla ${eliminada.talla}).`;
+        setTimeout(() => (msg.textContent = ""), 3000);
+      }
+    };
+
     // =====================================================================
-    // PESTAÑA 3: FICHA EN ESPERA, DESCUENTO DE INVENTARIO Y TICKET
+    // PESTAÑA 3: FICHA EN ESPERA, ENVÍO, DESCUENTO DE INVENTARIO Y TICKET
     // =====================================================================
     window.limpiarCuenta = function () {
       state.cuenta = [];
@@ -2278,13 +2558,48 @@
       renderCatalogo();
     };
 
-    function renderFichaEspera() {
-      const cont = document.getElementById("listaFichaEspera");
+    window.onToggleConEnvio = function () {
+      const chk = document.getElementById("checkConEnvio");
+      const bloque = document.getElementById("bloqueDatosEnvio");
+      if (!chk || !bloque) return;
+      if (chk.checked) {
+        bloque.classList.remove("oculto");
+      } else {
+        bloque.classList.add("oculto");
+      }
+      actualizarResumenFicha();
+    };
+
+    function actualizarResumenFicha() {
       const totalEl = document.getElementById("totalFichaEsperaTexto");
       const comPrevEl = document.getElementById("fichaComisionPreview");
+      const detEnvioEl = document.getElementById("detalleCalculoEnvio");
+      const chkEnvio = document.getElementById("checkConEnvio");
+      if (!totalEl || !comPrevEl) return;
+
+      const subtotalPrendas = state.cuenta.reduce((acc, i) => acc + Number(i.precio) * Number(i.cantidad), 0);
+      const conEnvio = Boolean(chkEnvio && chkEnvio.checked);
+      const calcEnvio = conEnvio ? calcularEnvioPedido(state.cuenta) : { costo: 0, pesoTotal: 0, descripcion: "" };
+
+      const totalFinal = Number((subtotalPrendas + calcEnvio.costo).toFixed(2));
+      const comisionEst = Number((subtotalPrendas * 0.1).toFixed(2));
+
+      totalEl.textContent = `$${totalFinal.toFixed(2)} MXN`;
+      comPrevEl.textContent = `Tu 10% (sobre prendas): $${comisionEst.toFixed(2)} MXN`;
+
+      if (detEnvioEl && conEnvio) {
+        const col = (document.getElementById("inputEnvioColonia")?.value || "").trim();
+        const cp = (document.getElementById("inputEnvioCP")?.value || "").trim();
+        const destinoTxt = col || cp ? ` · Destino: ${col || "Sin colonia"}${cp ? ` (CP ${cp})` : ""}` : "";
+        detEnvioEl.textContent = `Origen Cd. Juárez${destinoTxt} · ${calcEnvio.descripcion}`;
+      }
+    }
+
+    function renderFichaEspera() {
+      const cont = document.getElementById("listaFichaEspera");
       const countEl = document.getElementById("fichaContadorPzas");
       const cierreBox = document.getElementById("fichaControlesCierre");
-      if (!cont || !totalEl) return;
+      if (!cont) return;
 
       const totalPrendas = state.cuenta.reduce((acc, i) => acc + i.cantidad, 0);
       countEl.textContent = `${totalPrendas} ${totalPrendas === 1 ? "prenda" : "prendas"}`;
@@ -2292,17 +2607,15 @@
       if (state.cuenta.length === 0) {
         cont.innerHTML = `<p style="font-size: 0.8rem; color: var(--muted);">Toca <strong>Seleccionar</strong> en los productos de abajo para agregarlos en espera sin salir del catálogo.</p>`;
         cierreBox.classList.add("oculto");
-        totalEl.textContent = "$0.00 MXN";
+        actualizarResumenFicha();
         return;
       }
 
       cierreBox.classList.remove("oculto");
       cont.innerHTML = "";
-      let total = 0;
 
       state.cuenta.forEach((item, idx) => {
         const sub = item.precio * item.cantidad;
-        total += sub;
         const row = document.createElement("div");
         row.className = "espera-row";
         row.innerHTML = `
@@ -2323,9 +2636,7 @@
         cont.appendChild(row);
       });
 
-      const comisionEst = Number((total * 0.1).toFixed(2));
-      totalEl.textContent = `$${total.toFixed(2)} MXN`;
-      comPrevEl.textContent = `Tu 10%: $${comisionEst.toFixed(2)} MXN`;
+      actualizarResumenFicha();
     }
 
     window.onCambioMetodoPago = function () {
@@ -2350,6 +2661,16 @@
         return;
       }
 
+      const conEnvio = Boolean(document.getElementById("checkConEnvio")?.checked);
+      const coloniaEnvio = (document.getElementById("inputEnvioColonia")?.value || "").trim();
+      const cpEnvio = (document.getElementById("inputEnvioCP")?.value || "").trim();
+
+      if (conEnvio && (!coloniaEnvio || !cpEnvio)) {
+        msg.style.color = "#fca5a5";
+        msg.textContent = "Captura la Colonia y el Código Postal de destino para calcular el envío.";
+        return;
+      }
+
       for (const item of state.cuenta) {
         const prod = state.productos.find((p) => p.id === item.prodId);
         if (!prod || Number(prod.tallas?.[item.talla] || 0) < item.cantidad) {
@@ -2364,16 +2685,33 @@
 
       try {
         const metodo = document.getElementById("selectMetodoPago").value;
+        const esForanea = user.tipo === "NACIONAL";
         const esAPagos = user.tipo === "LOCAL" && metodo === "A Pagos";
         const parcialidadesTotal = esAPagos ? Number(document.getElementById("selectNumParcialidades").value) : 1;
-        const estadoInicial = parcialidadesTotal > 1 ? "PENDIENTE" : "CONFIRMADA";
+
+        let estadoInicial = "CONFIRMADA";
+        if (esForanea) {
+          estadoInicial = "CONGELADA";
+        } else if (parcialidadesTotal > 1) {
+          estadoInicial = "PENDIENTE";
+        }
+
         const metodoEtiqueta = parcialidadesTotal > 1 ? `A Pagos (${parcialidadesTotal} parc.)` : metodo;
+        const infoEnvio = conEnvio
+          ? {
+              activo: true,
+              origen: "Ciudad Juárez",
+              colonia: coloniaEnvio,
+              cp: cpEnvio,
+              ...calcularEnvioPedido(state.cuenta)
+            }
+          : { activo: false, costo: 0, pesoTotal: 0, descripcion: "Sin envío" };
 
         const ahora = Date.now();
         const mesVenta = user.mesActivo || obtenerClaveMes(ahora);
         const fechaStr = new Date(ahora).toLocaleString("es-MX");
         const folioVenta = `V-${ahora}`;
-        let totalVenta = 0;
+        let subtotalPrendas = 0;
 
         user.productosVendidos = user.productosVendidos || [];
         const itemsTicket = JSON.parse(JSON.stringify(state.cuenta));
@@ -2387,7 +2725,7 @@
           const cant = Number(item.cantidad || 1);
           const subtotalItem = Number((Number(item.precio) * cant).toFixed(2));
           const comisionItem = Number((subtotalItem * 0.1).toFixed(2));
-          totalVenta += subtotalItem;
+          subtotalPrendas += subtotalItem;
 
           user.productosVendidos.unshift({
             id: `ITEM-${ahora}-${Math.floor(Math.random() * 100000)}`,
@@ -2404,12 +2742,14 @@
             metodo: metodoEtiqueta,
             parcialidadesTotal,
             parcialidadesPagadas: 1,
-            estado: estadoInicial
+            estado: estadoInicial,
+            envio: infoEnvio
           });
         }
 
-        totalVenta = Number(totalVenta.toFixed(2));
-        const comisionTotal = Number((totalVenta * 0.1).toFixed(2));
+        subtotalPrendas = Number(subtotalPrendas.toFixed(2));
+        const totalCobrar = Number((subtotalPrendas + Number(infoEnvio.costo || 0)).toFixed(2));
+        const comisionTotal = Number((subtotalPrendas * 0.1).toFixed(2));
 
         user.ventas = user.ventas || [];
         user.ventas.unshift({
@@ -2418,9 +2758,12 @@
           timestamp: ahora,
           fecha: fechaStr,
           items: itemsTicket,
-          total: totalVenta,
+          subtotalPrendas,
+          envio: infoEnvio,
+          total: totalCobrar,
           comisionTotal,
-          metodo: metodoEtiqueta
+          metodo: metodoEtiqueta,
+          estado: estadoInicial
         });
 
         for (const prod of productosModificados.values()) {
@@ -2432,9 +2775,12 @@
           fecha: fechaStr,
           vendedora: user.nombreVisible,
           codigo: user.codigo,
+          tipoVendedora: user.tipo,
           metodo: metodoEtiqueta,
           items: itemsTicket,
-          total: totalVenta
+          subtotalPrendas,
+          envio: infoEnvio,
+          total: totalCobrar
         };
 
         state.cuenta = [];
@@ -2445,8 +2791,28 @@
         renderPerfilCompleto();
         abrirModalTicket(ticketGenerado);
 
+        if (esForanea) {
+          const lineasAviso = itemsTicket
+            .map((i) => `• ${i.cantidad}x ${i.nombre} (Talla ${i.talla}) - $${(Number(i.precio) * Number(i.cantidad)).toFixed(2)} MXN`)
+            .join("\n");
+          const envioAviso = infoEnvio.activo
+            ? `\nEnvío Cd. Juárez: $${Number(infoEnvio.costo).toFixed(2)} MXN · Colonia: ${infoEnvio.colonia}, CP ${infoEnvio.cp} (${infoEnvio.descripcion})`
+            : `\nEnvío: No aplica ($0.00 MXN)`;
+          const textoAdmin = encodeURIComponent(
+            `🔔 *NUEVA VENTA FORÁNEA (SALDO CONGELADO) - ARENCROSS*\n` +
+              `Folio: *${folioVenta}*\n` +
+              `Vendedora: ${user.nombreVisible} (${user.codigo})\n` +
+              `Pago: ${metodoEtiqueta}\n` +
+              `Prendas:\n${lineasAviso}${envioAviso}\n` +
+              `*Total venta: $${totalCobrar.toFixed(2)} MXN* (10% congelado: $${comisionTotal.toFixed(2)} MXN)`
+          );
+          window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${textoAdmin}`, "_blank");
+        }
+
         msg.style.color = "#86efac";
-        msg.textContent = `Venta ${folioVenta} confirmada ($${totalVenta.toFixed(2)} MXN), inventario descontado y enviada a 2. Cobro.`;
+        msg.textContent = esForanea
+          ? `Venta foránea ${folioVenta} registrada ($${totalCobrar.toFixed(2)} MXN). Su 10% queda congelado hasta tu OK y se abrió el aviso a WhatsApp.`
+          : `Venta ${folioVenta} confirmada ($${totalCobrar.toFixed(2)} MXN), inventario descontado y enviada a 2. Cobro.`;
       } finally {
         state.procesandoVenta = false;
         if (btn) btn.disabled = false;
@@ -2472,6 +2838,22 @@
         })
         .join("");
 
+      const envioHtml = ticket.envio?.activo
+        ? `
+          <div style="border-top: 1px dashed #94a3b8; padding-top: 0.45rem; margin-top: 0.45rem;">
+            <div class="ticket-row">
+              <span>Subtotal prendas:</span>
+              <strong>$${Number(ticket.subtotalPrendas).toFixed(2)}</strong>
+            </div>
+            <div class="ticket-row">
+              <span>Envío (Cd. Juárez → ${ticket.envio.colonia}, CP ${ticket.envio.cp}):</span>
+              <strong>$${Number(ticket.envio.costo).toFixed(2)}</strong>
+            </div>
+            <div style="font-size: 0.72rem; color: #334155;">${ticket.envio.descripcion}</div>
+          </div>
+        `
+        : "";
+
       box.innerHTML = `
         <div class="ticket-header-box">
           <strong style="font-size: 0.95rem;">ARENCROSS-SHOPSTORE</strong>
@@ -2486,6 +2868,7 @@
         <div style="border-top: 1px dashed #94a3b8; padding-top: 0.45rem;">
           ${filasHtml}
         </div>
+        ${envioHtml}
         <div class="ticket-total-row">
           <span>TOTAL:</span>
           <span>$${Number(ticket.total).toFixed(2)} MXN</span>
@@ -2499,18 +2882,32 @@
         .map((i) => `• ${i.cantidad}x ${i.nombre} (Talla ${i.talla}) - $${(Number(i.precio) * Number(i.cantidad)).toFixed(2)} MXN`)
         .join("\n");
 
+      const envioWaLine = ticket.envio?.activo
+        ? `\nSubtotal prendas: $${Number(ticket.subtotalPrendas).toFixed(2)} MXN\nEnvío Cd. Juárez (${ticket.envio.colonia}, CP ${ticket.envio.cp}): $${Number(ticket.envio.costo).toFixed(2)} MXN`
+        : "";
+
       const textoWa = encodeURIComponent(
         `🧾 *TICKET DE COMPRA - ARENCROSS-SHOPSTORE*\n` +
           `Folio: *${ticket.folio}*\n` +
           `Fecha: ${ticket.fecha}\n` +
           `Atendió: ${ticket.vendedora} (${ticket.codigo})\n` +
           `Método de pago: ${ticket.metodo}\n\n` +
-          `*Detalle de prendas:*\n${lineasWa}\n\n` +
+          `*Detalle de prendas:*\n${lineasWa}${envioWaLine}\n\n` +
           `*TOTAL: $${Number(ticket.total).toFixed(2)} MXN*\n` +
           `¡Gracias por tu compra!`
       );
 
+      const textoAdmin = encodeURIComponent(
+        `🔔 *AVISO DE VENTA - ARENCROSS-SHOPSTORE*\n` +
+          `Folio: *${ticket.folio}*\n` +
+          `Vendedora: ${ticket.vendedora} (${ticket.codigo} · ${ticket.tipoVendedora})\n` +
+          `Pago: ${ticket.metodo}\n` +
+          `Detalle:\n${lineasWa}${envioWaLine}\n` +
+          `*TOTAL: $${Number(ticket.total).toFixed(2)} MXN*`
+      );
+
       document.getElementById("btnTicketWhatsapp").href = `https://wa.me/?text=${textoWa}`;
+      document.getElementById("btnAvisoAdminWhatsapp").href = `https://wa.me/${ADMIN_WHATSAPP}?text=${textoAdmin}`;
       document.getElementById("modalTicketBackdrop").classList.add("activo");
     }
 
@@ -2541,6 +2938,14 @@
           </tr>`
         )
         .join("");
+
+      const envioBloque = ticket.envio?.activo
+        ? `
+          <hr />
+          <p style="margin:3px 0;">Subtotal prendas: $${Number(ticket.subtotalPrendas).toFixed(2)} MXN</p>
+          <p style="margin:3px 0;">Envío Cd. Juárez (${ticket.envio.colonia}, CP ${ticket.envio.cp}): $${Number(ticket.envio.costo).toFixed(2)} MXN</p>
+        `
+        : "";
 
       const win = window.open("", "_blank");
       if (!win) return;
@@ -2573,6 +2978,7 @@
           <table>
             <tbody>${filas}</tbody>
           </table>
+          ${envioBloque}
           <hr />
           <div class="total">
             <span>TOTAL:</span>
@@ -2730,6 +3136,7 @@
         state.cuenta.push({
           prodId: prod.id,
           nombre: prod.nombre,
+          categoria: prod.categoria || "",
           precio: Number(prod.precio),
           talla,
           cantidad: 1
@@ -2818,7 +3225,7 @@
           const colorEst =
             p.estado === "CONFIRMADA"
               ? "#86efac"
-              : p.estado === "PENDIENTE"
+              : p.estado === "PENDIENTE" || p.estado === "CONGELADA"
               ? "#fde68a"
               : "#fca5a5";
           const cant = Number(p.cantidad || 1);
