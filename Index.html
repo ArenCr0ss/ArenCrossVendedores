@@ -1027,7 +1027,7 @@
               <strong>2. Comisión del 10%:</strong> Recibes el 10% sobre tus ventas confirmadas. En ventas a parcialidades, tu 10% se libera progresivamente conforme se confirman y liquidan los abonos.
             </li>
             <li>
-              <strong>3. Vendedoras Locales (1–5) y Nacionales (6–15):</strong> En vendedoras Locales (1–5) el 10% entra directo al confirmar la venta para acumular su barra de $400; en Nacionales (6–15) se valida con botón <strong>✓ OK</strong> (7 toques + contraseña <strong>2015</strong>) para liberar el 10% de comisión.
+              <strong>3. Vendedoras Locales (1–9) y Nacionales (10–15):</strong> En vendedoras Locales (1–9) el 10% entra directo al confirmar la venta para acumular su barra de $400; en Nacionales (10–15) se valida con botón <strong>✓ OK</strong> (7 toques + contraseña <strong>2015</strong>) para liberar el 10% de comisión.
             </li>
             <li>
               <strong>4. Retiro SPEI (mínimo $400 MXN, monto a elegir sin límite):</strong> Al acumular $400.00 MXN o más de tu 10% disponible, puedes elegir exactamente qué monto retirar (desde $400.00 MXN hasta el total de tu saldo disponible) ingresando nombre completo del titular, cuenta SPEI o tarjeta de débito y número de teléfono. Se envía el aviso a WhatsApp (+1 575 654 8307), se guarda el registro en tu historial y se descuenta el monto retirado de tu saldo disponible.
@@ -1340,10 +1340,10 @@
       { id: "usuario3", num: 3, codigo: "MLLA-5192", tipo: "LOCAL", clave: "Malla5192", nombreDefault: "Vendedora 3" },
       { id: "usuario4", num: 4, codigo: "TNIS-8640", tipo: "LOCAL", clave: "Tenis8640", nombreDefault: "Vendedora 4" },
       { id: "usuario5", num: 5, codigo: "SHOP-3075", tipo: "LOCAL", clave: "Shop3075", nombreDefault: "Vendedora 5" },
-      { id: "usuario6", num: 6, codigo: "TND-8049", tipo: "NACIONAL", clave: "Vende6218", nombreDefault: "Vendedora 6" },
-      { id: "usuario7", num: 7, codigo: "EST-2953", tipo: "NACIONAL", clave: "Moda4953", nombreDefault: "Vendedora 7" },
-      { id: "usuario8", num: 8, codigo: "MODA-7729", tipo: "NACIONAL", clave: "Estilo7729", nombreDefault: "Vendedora 8" },
-      { id: "usuario9", num: 9, codigo: "TRND-1846", tipo: "NACIONAL", clave: "Trend1846", nombreDefault: "Vendedora 9" },
+      { id: "usuario6", num: 6, codigo: "TND-8049", tipo: "LOCAL", clave: "Vende6218", nombreDefault: "Vendedora 6" },
+      { id: "usuario7", num: 7, codigo: "EST-2953", tipo: "LOCAL", clave: "Moda4953", nombreDefault: "Vendedora 7" },
+      { id: "usuario8", num: 8, codigo: "MODA-7729", tipo: "LOCAL", clave: "Estilo7729", nombreDefault: "Vendedora 8" },
+      { id: "usuario9", num: 9, codigo: "TRND-1846", tipo: "LOCAL", clave: "Trend1846", nombreDefault: "Vendedora 9" },
       { id: "usuario10", num: 10, codigo: "VIP-9302", tipo: "NACIONAL", clave: "Vip9302", nombreDefault: "Vendedora 10" },
       { id: "usuario11", num: 11, codigo: "LUZ-6581", tipo: "NACIONAL", clave: "Luz6581", nombreDefault: "Vendedora 11" },
       { id: "usuario12", num: 12, codigo: "PAZ-2497", tipo: "NACIONAL", clave: "Paz2497", nombreDefault: "Vendedora 12" },
@@ -1934,7 +1934,7 @@
         card.innerHTML = `
           <div class="cuadro-top">
             <span>#${c.num} · ${c.codigo}</span>
-            <span class="badge-zona">${c.tipo === "LOCAL" ? "Local 1–5" : "Nac 6–15"}</span>
+            <span class="badge-zona">${c.tipo === "LOCAL" ? "Local 1–9" : "Nac 10–15"}</span>
           </div>
           <div class="cuadro-nombre-row">
             <div class="cuadro-nombre" title="${u.nombreVisible}">${u.nombreVisible}</div>
@@ -2166,7 +2166,7 @@
 
       document.getElementById("perfilTitulo").textContent = `${user.nombreVisible} (${user.codigo})`;
       document.getElementById("perfilZonaBadge").textContent =
-        user.tipo === "LOCAL" ? "Local (1–5) · 10% directo al confirmar" : "Nacional (6–15) · Confirmación OK (2015)";
+        user.tipo === "LOCAL" ? "Local (1–9) · 10% directo al confirmar" : "Nacional (10–15) · Confirmación OK (2015)";
 
       const msgWaSoporte = encodeURIComponent(
         `Hola Admin, soy ${user.nombreVisible} (${user.codigo} - ${user.tipo}) de ArenCross-shopstore y necesito apoyo.`
