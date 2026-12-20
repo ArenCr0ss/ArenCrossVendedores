@@ -881,7 +881,7 @@
          PERFIL DE LA VENDEDORA (3 PESTAÑAS INTERNAS)
          =================================================================== -->
     <section id="vistaPerfil" class="oculto">
-      <!-- ENCABEZADO DE PERFIL CON SOPORTE WHATSAPP (+1 575 654 8307) -->
+      <!-- ENCABEZADO DE PERFIL CON BOTÓN DE NOTIFICACIONES EN APP Y SOPORTE WHATSAPP -->
       <div class="card" style="margin-bottom: 0.75rem;">
         <div class="perfil-header">
           <div>
@@ -889,12 +889,16 @@
             <span class="badge-zona" id="perfilZonaBadge"></span>
           </div>
           <div class="perfil-acciones-top">
+            <button type="button" id="btnActivarNotifApp" class="btn" onclick="activarNotificacionesDesdeApp()">
+              🔔 Activar notificaciones
+            </button>
             <a id="btnSoporteWa" class="btn btn-verde" href="https://wa.me/15756548307" target="_blank" rel="noopener">
               Soporte WA
             </a>
             <button type="button" class="btn btn-sec" onclick="cerrarSesion()">Salir</button>
           </div>
         </div>
+        <p id="msgNotifApp" style="font-size: 0.78rem; color: var(--accent); margin-top: 0.45rem;"></p>
       </div>
 
       <!-- 3 PESTAÑAS INTERNAS -->
@@ -1317,6 +1321,7 @@
       getDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCN8ziVdOWwQOEBUscocMJZ8nwrEKgq5_k",
@@ -1328,6 +1333,7 @@
       measurementId: "G-NTKKRGGL5G"
     };
 
+    const CLAVE_VAPID_FCM = "BAYLK1Zrs2pMD8FQq4ZIaovA2PN0_pdM1hsTFjWPt4bLkwxWFDXebKaRHGikG8E111rBcjm_0qaqPWXP2-zEdyA";
     const NOVENTA_DIAS_MS = 90 * 24 * 60 * 60 * 1000;
     const DOCE_HORAS_MS = 12 * 60 * 60 * 1000;
     const ADMIN_WHATSAPP = "15756548307";
@@ -1398,6 +1404,119 @@
     let db = null;
     let auth = null;
     let usuarioAutenticadoFirebase = null;
+    let messagingFcm = null;
+    let fcmOnMessageRegistrado = false;
+
+    function actualizarEstadoBotonNotifApp() {
+      const btn = document.getElementById("btnActivarNotifApp");
+      const msg = document.getElementById("msgNotifApp");
+      if (!btn || !msg) return;
+
+      if (!("Notification" in window)) {
+        btn.textContent = "🔔 Notif. no soportadas";
+        msg.textContent = "Este entorno no soporta notificaciones push del navegador.";
+        return;
+      }
+
+      if (Notification.permission === "granted") {
+        btn.className = "btn btn-verde";
+        btn.textContent = "🔔 Notificaciones activas";
+        msg.style.color = "#86efac";
+        msg.textContent = "Permiso de notificaciones concedido dentro de la app.";
+      } else if (Notification.permission === "denied") {
+        btn.className = "btn btn-sec";
+        btn.textContent = "🔔 Notif. bloqueadas en app";
+        msg.style.color = "#fde68a";
+        msg.textContent = "Las notificaciones están bloqueadas en la app; revisa los permisos de la app en tu teléfono.";
+      } else {
+        btn.className = "btn";
+        btn.textContent = "🔔 Activar notificaciones";
+        msg.style.color = "var(--accent)";
+        msg.textContent = "Toca 'Activar notificaciones' para aceptar el permiso dentro de la app.";
+      }
+    }
+
+    async function registrarNotificacionesPushFcm(userIdActual = null, mostrarFeedback = false) {
+      const msg = document.getElementById("msgNotifApp");
+      try {
+        if (!("Notification" in window) || !("serviceWorker" in navigator) || !db) {
+          actualizarEstadoBotonNotifApp();
+          return false;
+        }
+
+        const permiso = await Notification.requestPermission();
+        actualizarEstadoBotonNotifApp();
+
+        if (permiso !== "granted") {
+          if (mostrarFeedback && msg) {
+            msg.style.color = "#fde68a";
+            msg.textContent = "No se concedió el permiso de notificaciones en la app.";
+          }
+          return false;
+        }
+
+        const swReg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+        messagingFcm = messagingFcm || getMessaging(db.app);
+
+        const token = await getToken(messagingFcm, {
+          vapidKey: CLAVE_VAPID_FCM,
+          serviceWorkerRegistration: swReg
+        });
+
+        if (!token) {
+          if (mostrarFeedback && msg) {
+            msg.style.color = "#fde68a";
+            msg.textContent = "Permiso activo; no se obtuvo token en este momento.";
+          }
+          return false;
+        }
+
+        const u = userIdActual ? state.usuarios[userIdActual] : null;
+        await setDoc(
+          doc(db, "fcm_tokens", token),
+          {
+            token,
+            vendedoraId: u ? u.id : null,
+            vendedoraCodigo: u ? u.codigo : null,
+            vendedoraNombre: u ? u.nombreVisible : null,
+            tipo: u ? u.tipo : null,
+            actualizadoEn: Date.now(),
+            fecha: new Date().toLocaleString("es-MX")
+          },
+          { merge: true }
+        );
+
+        if (!fcmOnMessageRegistrado) {
+          fcmOnMessageRegistrado = true;
+          onMessage(messagingFcm, (payload) => {
+            const titulo = payload.notification?.title || "ArenCross-shopstore";
+            const cuerpo = payload.notification?.body || "Hay novedades en el catálogo.";
+            if (Notification.permission === "granted") {
+              new Notification(titulo, { body: cuerpo });
+            }
+          });
+        }
+
+        actualizarEstadoBotonNotifApp();
+        if (mostrarFeedback && msg) {
+          msg.style.color = "#86efac";
+          msg.textContent = "✓ Notificaciones activadas y registradas en la app.";
+        }
+        return true;
+      } catch (err) {
+        console.error("Error registrando push FCM:", err);
+        actualizarEstadoBotonNotifApp();
+        if (mostrarFeedback && msg) {
+          msg.style.color = "#fca5a5";
+          msg.textContent = "No se pudo completar el registro de notificaciones en este momento.";
+        }
+        return false;
+      }
+    }
+
+    window.activarNotificacionesDesdeApp = async function () {
+      await registrarNotificacionesPushFcm(state.usuarioActivoId, true);
+    };
 
     function limpiarExpirados(user) {
       const limite = Date.now() - NOVENTA_DIAS_MS;
@@ -1562,6 +1681,12 @@
           },
           () => {}
         );
+
+        if ("Notification" in window && Notification.permission === "granted") {
+          registrarNotificacionesPushFcm(state.usuarioActivoId, false);
+        } else {
+          actualizarEstadoBotonNotifApp();
+        }
       } catch (_) {}
     }
 
@@ -1972,11 +2097,15 @@
 
       await cargarUsuarioCloudSiExiste(state.usuarios[userId]);
       await verificarCierreMensualAutomatico(state.usuarios[userId]);
+      if ("Notification" in window && Notification.permission === "granted") {
+        registrarNotificacionesPushFcm(userId, false);
+      }
 
       document.getElementById("vistaPortada").classList.add("oculto");
       document.getElementById("vistaPerfil").classList.remove("oculto");
       cambiarTab(1);
       renderPerfilCompleto();
+      actualizarEstadoBotonNotifApp();
     };
 
     window.cerrarSesion = function () {
@@ -2207,6 +2336,7 @@
       renderModuloDevoluciones();
       renderHistorial();
       actualizarEstadoPdfFinDeMes();
+      actualizarEstadoBotonNotifApp();
     }
 
     window.guardarNombreDesdePerfil = async function () {
