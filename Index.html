@@ -697,6 +697,11 @@
       box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
     }
 
+    .prod-card.con-promo {
+      border-color: #f43f5e;
+      box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.4);
+    }
+
     .badge-en-ficha {
       position: absolute;
       top: 0.9rem;
@@ -708,6 +713,47 @@
       padding: 0.18rem 0.5rem;
       border-radius: 999px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      z-index: 2;
+    }
+
+    .badge-promo {
+      position: absolute;
+      top: 0.9rem;
+      left: 0.9rem;
+      background-color: #e11d48;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.18rem 0.48rem;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      z-index: 2;
+    }
+
+    .prod-price-old {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: line-through;
+      margin-right: 0.35rem;
+    }
+
+    .prod-price-promo {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #fb7185;
+    }
+
+    .badge-promo-inline {
+      display: inline-block;
+      background-color: rgba(225, 29, 72, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 0.08rem 0.38rem;
+      border-radius: 6px;
+      margin-left: 0.3rem;
+      vertical-align: middle;
     }
 
     .prod-img {
@@ -1580,6 +1626,24 @@
       return limpia;
     }
 
+    // Helper: saber si un producto tiene promoción activa y válida
+    function tienePromoValida(prod) {
+      if (!prod) return false;
+      const orig = Number(prod.precioOriginal ?? prod.precio ?? 0);
+      const promo = Number(prod.promoPrice ?? 0);
+      return Boolean(prod.promoActive) && promo > 0 && orig > 0 && promo < orig;
+    }
+
+    function obtenerPrecioCobro(prod) {
+      if (tienePromoValida(prod)) return Number(prod.promoPrice);
+      return Number(prod.precioOriginal ?? prod.precio ?? 0);
+    }
+
+    function obtenerPorcentajeDescuento(orig, promo) {
+      if (!orig || !promo || promo >= orig) return 0;
+      return Math.round(((orig - promo) / orig) * 100);
+    }
+
     function normalizarProductoFirestore(docSnap) {
       const d = docSnap.data() || {};
       const productoAgotado = Boolean(d.soldOut);
@@ -1630,11 +1694,18 @@
       const imgPrincipal =
         (Array.isArray(d.images) && d.images[0]) || d.imagen || d.foto || d.img || "";
 
+      const precioBase = Number(d.precio ?? d.price ?? d.precioVenta ?? 0);
+      const promoActive = Boolean(d.promoActive);
+      const promoPrice = Number(d.promoPrice ?? 0);
+
       return {
         id: docSnap.id,
         nombre: d.nombre || d.name || d.titulo || "Producto",
         categoria: d.categoria || d.cat || d.tipo || "Tienda",
-        precio: Number(d.precio ?? d.price ?? d.precioVenta ?? 0),
+        precio: precioBase,
+        precioOriginal: precioBase,
+        promoActive,
+        promoPrice,
         imagen: imgPrincipal,
         tallas: tallasObj,
         bloqueos12h: d.bloqueos12h && typeof d.bloqueos12h === "object" ? d.bloqueos12h : {}
@@ -1862,7 +1933,7 @@
           <tr>
             <td>${p.folioVenta}</td>
             <td>${p.fecha}</td>
-            <td>${p.nombre} (Talla ${p.talla}) x${Number(p.cantidad || 1)}</td>
+            <td>${p.nombre} (Talla ${p.talla}) x${Number(p.cantidad || 1)}${p.conPromo ? " [PROMO]" : ""}</td>
             <td>${p.metodo}</td>
             <td>$${Number(p.precio).toFixed(2)}</td>
             <td>$${Number(p.comision).toFixed(2)}</td>
@@ -1936,7 +2007,7 @@
       const detalleVentas = (registroCierre.productos || [])
         .map(
           (p) =>
-            `- ${p.folioVenta} | ${p.nombre} (Talla ${p.talla}) x${Number(p.cantidad || 1)} | $${Number(p.precio).toFixed(2)} MXN | 10%: $${Number(p.comision).toFixed(2)} MXN | ${p.estado}`
+            `- ${p.folioVenta} | ${p.nombre} (Talla ${p.talla}) x${Number(p.cantidad || 1)}${p.conPromo ? " [PROMO]" : ""} | $${Number(p.precio).toFixed(2)} MXN | 10%: $${Number(p.comision).toFixed(2)} MXN | ${p.estado}`
         )
         .join("\n");
 
@@ -2203,7 +2274,8 @@
         const estadoNorm = String(p.estado || "").trim().toUpperCase();
         if (estadoNorm === "CANCELADA" || estadoNorm === "DEVOLUCION") return;
         const monto = Number(p.precio || 0);
-        const com = Number(p.comision || monto * 0.1);
+        const baseCom = Number(p.precioOriginal ?? monto);
+        const com = Number(p.comision ?? baseCom * 0.1);
 
         totalVendido += monto;
         totalComisionGanada += com;
@@ -2517,7 +2589,8 @@
         const esInactiva = estadoNorm === "CANCELADA" || estadoNorm === "DEVOLUCION";
         const yaConfirmadaTotal = estadoNorm === "CONFIRMADA";
         const esCongelada = estadoNorm === "CONGELADA";
-        const comisionCalc = Number(item.comision || Number(item.precio || 0) * 0.1);
+        const baseComision = Number(item.precioOriginal ?? item.precio ?? 0);
+        const comisionCalc = Number(item.comision ?? baseComision * 0.1);
 
         const textoConfirmar = esCongelada
           ? "✓ OK"
@@ -2530,13 +2603,16 @@
           : `accionConfirmarProducto('${item.id}')`;
 
         const cant = Number(item.cantidad || 1);
+        const promoTag = item.conPromo
+          ? `<span class="badge-promo-inline">PROMO (Orig. $${Number(item.precioOriginal || item.precio).toFixed(2)})</span>`
+          : "";
         const div = document.createElement("div");
         div.className = "vendido-item";
         div.innerHTML = `
           <div class="vendido-top">
             <div>
               <div class="vendido-titulo">
-                ${item.nombre} (Talla ${item.talla}) x${cant} · $${Number(item.precio).toFixed(2)} MXN - $${comisionCalc.toFixed(2)} MXN (10%)
+                ${item.nombre} (Talla ${item.talla}) x${cant} · $${Number(item.precio).toFixed(2)} MXN ${promoTag} - $${comisionCalc.toFixed(2)} MXN (10%)
               </div>
               <div class="vendido-sub">
                 ${item.fecha} · ${item.metodo} · Folio ${item.folioVenta}
@@ -2576,7 +2652,8 @@
       if (count >= 7) {
         state.toquesPorItem[itemId] = { count: 0, lastTs: 0 };
         state.itemPendienteOkId = itemId;
-        const comisionCalc = Number(item.comision || Number(item.precio || 0) * 0.1);
+        const baseComision = Number(item.precioOriginal ?? item.precio ?? 0);
+        const comisionCalc = Number(item.comision ?? baseComision * 0.1);
         document.getElementById("claveOkDetalleVenta").textContent =
           `${item.nombre} (Talla ${item.talla}) · $${Number(item.precio).toFixed(2)} MXN · 10% a liberar: $${comisionCalc.toFixed(2)} MXN`;
         document.getElementById("inputClaveOkAdmin").value = "";
@@ -2610,7 +2687,8 @@
       const item = (user.productosVendidos || []).find((p) => p.id === itemId);
       if (!item) return;
 
-      const comisionLiberada = Number((Number(item.comision || Number(item.precio || 0) * 0.1)).toFixed(2));
+      const baseComision = Number(item.precioOriginal ?? item.precio ?? 0);
+      const comisionLiberada = Number((Number(item.comision ?? baseComision * 0.1)).toFixed(2));
       item.comision = comisionLiberada;
       item.estado = "CONFIRMADA";
       item.fechaConfirmacionOk = new Date().toLocaleString("es-MX");
@@ -2790,14 +2868,19 @@
       if (!totalEl || !comPrevEl) return;
 
       const subtotalPrendas = state.cuenta.reduce((acc, i) => acc + Number(i.precio) * Number(i.cantidad), 0);
+      // El 10% siempre se calcula sobre el precio ORIGINAL de la prenda
+      const subtotalOriginalComision = state.cuenta.reduce(
+        (acc, i) => acc + Number(i.precioOriginal ?? i.precio) * Number(i.cantidad),
+        0
+      );
       const conEnvio = Boolean(chkEnvio && chkEnvio.checked);
       const calcEnvio = conEnvio ? calcularEnvioPedido(state.cuenta) : { costo: 0, pesoTotal: 0, descripcion: "" };
 
       const totalFinal = Number((subtotalPrendas + calcEnvio.costo).toFixed(2));
-      const comisionEst = Number((subtotalPrendas * 0.1).toFixed(2));
+      const comisionEst = Number((subtotalOriginalComision * 0.1).toFixed(2));
 
       totalEl.textContent = `$${totalFinal.toFixed(2)} MXN`;
-      comPrevEl.textContent = `Tu 10% (sobre prendas): $${comisionEst.toFixed(2)} MXN`;
+      comPrevEl.textContent = `Tu 10% (sobre precio original): $${comisionEst.toFixed(2)} MXN`;
 
       if (detEnvioEl && conEnvio) {
         const col = (document.getElementById("inputEnvioColonia")?.value || "").trim();
@@ -2828,12 +2911,18 @@
 
       state.cuenta.forEach((item, idx) => {
         const sub = item.precio * item.cantidad;
+        const promoBadge = item.conPromo
+          ? `<span class="badge-promo-inline">$ PROMO</span>`
+          : "";
+        const precioDetalle = item.conPromo
+          ? `<span class="prod-price-old">$${Number(item.precioOriginal).toFixed(2)}</span>$${item.precio.toFixed(2)} c/u`
+          : `$${item.precio.toFixed(2)} c/u`;
         const row = document.createElement("div");
         row.className = "espera-row";
         row.innerHTML = `
           <div style="flex: 1; min-width: 0;">
-            <strong style="display: block; color: var(--text);">${item.nombre}</strong>
-            <span style="color: var(--muted); font-size: 0.74rem;">Talla ${item.talla} · $${item.precio.toFixed(2)} c/u</span>
+            <strong style="display: block; color: var(--text);">${item.nombre} ${promoBadge}</strong>
+            <span style="color: var(--muted); font-size: 0.74rem;">Talla ${item.talla} · ${precioDetalle}</span>
           </div>
           <div class="qty-controls">
             <button type="button" class="btn-qty" onclick="cambiarCantidadFicha(${idx}, -1)">-</button>
@@ -2841,7 +2930,7 @@
             <button type="button" class="btn-qty" onclick="cambiarCantidadFicha(${idx}, 1)">+</button>
           </div>
           <div style="display: flex; align-items: center; gap: 0.45rem;">
-            <strong style="color: var(--success);">$${sub.toFixed(2)}</strong>
+            <strong style="color: ${item.conPromo ? "#fb7185" : "var(--success)"};">$${sub.toFixed(2)}</strong>
             <button type="button" class="btn btn-rojo" style="padding: 0.22rem 0.45rem; font-size: 0.72rem;" title="Deseleccionar" onclick="quitarItemCuenta(${idx})">✕</button>
           </div>
         `;
@@ -2922,6 +3011,7 @@
         const fechaStr = new Date(ahora).toLocaleString("es-MX");
         const folioVenta = `V-${ahora}`;
         let subtotalPrendas = 0;
+        let subtotalOriginalComision = 0;
 
         user.productosVendidos = user.productosVendidos || [];
         const itemsTicket = JSON.parse(JSON.stringify(state.cuenta));
@@ -2933,9 +3023,15 @@
           productosModificados.set(prod.id, prod);
 
           const cant = Number(item.cantidad || 1);
-          const subtotalItem = Number((Number(item.precio) * cant).toFixed(2));
-          const comisionItem = Number((subtotalItem * 0.1).toFixed(2));
+          const precioUnitarioCobro = Number(item.precio);
+          const precioUnitarioOriginal = Number(item.precioOriginal ?? item.precio);
+          const subtotalItem = Number((precioUnitarioCobro * cant).toFixed(2));
+          const subtotalOriginalItem = Number((precioUnitarioOriginal * cant).toFixed(2));
+          // El 10% siempre se calcula sobre el precio original (el descuento corre por cuenta del admin)
+          const comisionItem = Number((subtotalOriginalItem * 0.1).toFixed(2));
+
           subtotalPrendas += subtotalItem;
+          subtotalOriginalComision += subtotalOriginalItem;
 
           user.productosVendidos.unshift({
             id: `ITEM-${ahora}-${Math.floor(Math.random() * 100000)}`,
@@ -2948,6 +3044,8 @@
             talla: item.talla,
             cantidad: cant,
             precio: subtotalItem,
+            precioOriginal: subtotalOriginalItem,
+            conPromo: Boolean(item.conPromo),
             comision: comisionItem,
             metodo: metodoEtiqueta,
             parcialidadesTotal,
@@ -2959,7 +3057,7 @@
 
         subtotalPrendas = Number(subtotalPrendas.toFixed(2));
         const totalCobrar = Number((subtotalPrendas + Number(infoEnvio.costo || 0)).toFixed(2));
-        const comisionTotal = Number((subtotalPrendas * 0.1).toFixed(2));
+        const comisionTotal = Number((subtotalOriginalComision * 0.1).toFixed(2));
 
         user.ventas = user.ventas || [];
         user.ventas.unshift({
@@ -3022,7 +3120,11 @@
     // =====================================================================
     function construirMensajeAdminTicket(ticket) {
       const lineasAviso = ticket.items
-        .map((i) => `• ${i.cantidad}x ${i.nombre} (Talla ${i.talla}) - $${(Number(i.precio) * Number(i.cantidad)).toFixed(2)} MXN`)
+        .map((i) => {
+          const sub = (Number(i.precio) * Number(i.cantidad)).toFixed(2);
+          const promoTxt = i.conPromo ? ` [PROMO, orig. $${(Number(i.precioOriginal) * Number(i.cantidad)).toFixed(2)}]` : "";
+          return `• ${i.cantidad}x ${i.nombre} (Talla ${i.talla}) - $${sub} MXN${promoTxt}`;
+        })
         .join("\n");
 
       const envioAviso = ticket.envio?.activo
@@ -3031,8 +3133,8 @@
 
       const notaEstado =
         ticket.tipoVendedora === "LOCAL"
-          ? `\n10% acreditado en saldo disponible: $${Number(ticket.comisionTotal || 0).toFixed(2)} MXN`
-          : `\n10% pendiente de validación OK: $${Number(ticket.comisionTotal || 0).toFixed(2)} MXN`;
+          ? `\n10% acreditado en saldo disponible (sobre precio original): $${Number(ticket.comisionTotal || 0).toFixed(2)} MXN`
+          : `\n10% pendiente de validación OK (sobre precio original): $${Number(ticket.comisionTotal || 0).toFixed(2)} MXN`;
 
       return (
         `🔔 *NUEVA VENTA - ARENCROSS-SHOPSTORE*\n` +
@@ -3074,10 +3176,14 @@
       const filasHtml = ticket.items
         .map((i) => {
           const sub = Number(i.precio) * Number(i.cantidad);
+          const oldSub = Number(i.precioOriginal ?? i.precio) * Number(i.cantidad);
+          const priceHtml = i.conPromo
+            ? `<span style="text-decoration:line-through;color:#64748b;font-size:0.72rem;margin-right:4px;">$${oldSub.toFixed(2)}</span><strong>$${sub.toFixed(2)}</strong>`
+            : `<strong>$${sub.toFixed(2)}</strong>`;
           return `
             <div class="ticket-row">
-              <span>${i.cantidad}x ${i.nombre} (${i.talla})</span>
-              <strong>$${sub.toFixed(2)}</strong>
+              <span>${i.cantidad}x ${i.nombre} (${i.talla})${i.conPromo ? " [PROMO]" : ""}</span>
+              <span>${priceHtml}</span>
             </div>
           `;
         })
@@ -3124,7 +3230,10 @@
       `;
 
       const lineasWa = ticket.items
-        .map((i) => `• ${i.cantidad}x ${i.nombre} (Talla ${i.talla}) - $${(Number(i.precio) * Number(i.cantidad)).toFixed(2)} MXN`)
+        .map((i) => {
+          const sub = (Number(i.precio) * Number(i.cantidad)).toFixed(2);
+          return `• ${i.cantidad}x ${i.nombre} (Talla ${i.talla})${i.conPromo ? " [PROMO]" : ""} - $${sub} MXN`;
+        })
         .join("\n");
 
       const envioWaLine = ticket.envio?.activo
@@ -3193,7 +3302,7 @@
           (i) => `
           <tr>
             <td>${i.cantidad}</td>
-            <td>${i.nombre} (Talla ${i.talla})</td>
+            <td>${i.nombre} (Talla ${i.talla})${i.conPromo ? " [PROMO]" : ""}</td>
             <td style="text-align:right;">$${(Number(i.precio) * Number(i.cantidad)).toFixed(2)}</td>
           </tr>`
         )
@@ -3305,10 +3414,20 @@
           })
           .join(" · ");
 
+        const enPromo = tienePromoValida(prod);
+        const precioOrig = Number(prod.precioOriginal ?? prod.precio ?? 0);
+        const precioCobro = obtenerPrecioCobro(prod);
+        const pct = enPromo ? obtenerPorcentajeDescuento(precioOrig, precioCobro) : 0;
+
+        const precioHtml = enPromo
+          ? `<div class="prod-price-promo"><span class="prod-price-old">$${precioOrig.toFixed(0)}</span>$${precioCobro.toFixed(2)} MXN</div>`
+          : `<div class="prod-price">$${precioOrig.toFixed(2)} MXN</div>`;
+
         const fallbackImg = "https://placehold.co/400x300/0f172a/38bdf8?text=ArenCross";
         const card = document.createElement("div");
-        card.className = `prod-card ${enFichaCount > 0 ? "seleccionado" : ""}`;
+        card.className = `prod-card ${enFichaCount > 0 ? "seleccionado" : ""} ${enPromo ? "con-promo" : ""}`;
         card.innerHTML = `
+          ${enPromo ? `<span class="badge-promo">$ PROMO -${pct}%</span>` : ""}
           ${enFichaCount > 0 ? `<span class="badge-en-ficha">✓ ${enFichaCount} en ficha</span>` : ""}
           <img class="prod-img" src="${prod.imagen || fallbackImg}" onerror="this.onerror=null;this.src='${fallbackImg}';" alt="${prod.nombre}" />
           <div>
@@ -3318,7 +3437,7 @@
             ${tieneRevision12h ? `<span class="badge-rev12">Revisión 12h</span>` : ""}
           </div>
           <div>
-            <div class="prod-price">$${Number(prod.precio || 0).toFixed(2)} MXN</div>
+            ${precioHtml}
             <button type="button" class="btn ${enFichaCount > 0 ? "btn-verde" : ""}" style="width: 100%; margin-top: 0.4rem;" onclick="abrirVisor('${prod.id}')">
               ${enFichaCount > 0 ? "+ Agregar otra" : "Seleccionar"}
             </button>
@@ -3341,8 +3460,15 @@
       };
       imgEl.src = prod.imagen || fallbackImg;
 
+      const enPromo = tienePromoValida(prod);
+      const precioOrig = Number(prod.precioOriginal ?? prod.precio ?? 0);
+      const precioCobro = obtenerPrecioCobro(prod);
+      const pct = enPromo ? obtenerPorcentajeDescuento(precioOrig, precioCobro) : 0;
+
       document.getElementById("visorNombre").textContent = prod.nombre;
-      document.getElementById("visorDetalle").textContent = `${prod.categoria || "Catálogo"} · $${Number(prod.precio).toFixed(2)} MXN`;
+      document.getElementById("visorDetalle").innerHTML = enPromo
+        ? `${prod.categoria || "Catálogo"} · <span class="prod-price-old">$${precioOrig.toFixed(2)}</span><strong style="color:#fb7185;">$${precioCobro.toFixed(2)} MXN</strong> <span class="badge-promo-inline">$ PROMO -${pct}%</span>`
+        : `${prod.categoria || "Catálogo"} · $${precioOrig.toFixed(2)} MXN`;
 
       const sel = document.getElementById("visorSelectTalla");
       sel.innerHTML = "";
@@ -3386,18 +3512,27 @@
 
       if (!talla || stock <= 0 || enRevision) return;
 
+      const enPromo = tienePromoValida(prod);
+      const precioOrig = Number(prod.precioOriginal ?? prod.precio ?? 0);
+      const precioCobro = obtenerPrecioCobro(prod);
+
       const existente = state.cuenta.find((i) => i.prodId === prod.id && i.talla === talla);
       const yaEnCuenta = existente ? existente.cantidad : 0;
       if (yaEnCuenta + 1 > stock) return;
 
       if (existente) {
         existente.cantidad += 1;
+        existente.precio = precioCobro;
+        existente.precioOriginal = precioOrig;
+        existente.conPromo = enPromo;
       } else {
         state.cuenta.push({
           prodId: prod.id,
           nombre: prod.nombre,
           categoria: prod.categoria || "",
-          precio: Number(prod.precio),
+          precio: precioCobro,
+          precioOriginal: precioOrig,
+          conPromo: enPromo,
           talla,
           cantidad: 1
         });
@@ -3494,13 +3629,14 @@
               ? "#fde68a"
               : "#fca5a5";
           const cant = Number(p.cantidad || 1);
+          const promoTxt = p.conPromo ? ` <span class="badge-promo-inline">PROMO</span>` : "";
           const div = document.createElement("div");
           div.className = "item-linea";
           div.style.flexDirection = "column";
           div.style.alignItems = "flex-start";
           div.innerHTML = `
             <div style="width:100%; display:flex; justify-content:space-between;">
-              <strong>${p.nombre} (Talla ${p.talla}) x${cant}</strong>
+              <strong>${p.nombre} (Talla ${p.talla}) x${cant}${promoTxt}</strong>
               <span style="color:${colorEst}; font-weight:700;">${est}</span>
             </div>
             <div style="font-size:0.75rem; color:var(--muted);">${p.fecha} · ${p.metodo} · Folio ${p.folioVenta}</div>
