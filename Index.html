@@ -702,6 +702,31 @@
       box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.4);
     }
 
+    .prod-card.agotado {
+      opacity: 0.72;
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .badge-agotado {
+      position: absolute;
+      top: 0.9rem;
+      left: 0.9rem;
+      background-color: #ef4444;
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      z-index: 3;
+      letter-spacing: 0.4px;
+    }
+
+    .prod-img.agotado-img {
+      filter: grayscale(70%);
+      opacity: 0.75;
+    }
+
     .badge-en-ficha {
       position: absolute;
       top: 0.9rem;
@@ -3406,7 +3431,14 @@
           .filter((i) => i.prodId === prod.id)
           .reduce((acc, i) => acc + i.cantidad, 0);
 
-        const tallasTexto = Object.entries(prod.tallas || {})
+        const entradasTallas = Object.entries(prod.tallas || {});
+        const stockDisponibleTotal = entradasTallas.reduce((acc, [t, cant]) => {
+          const bloq = bloqueos[t] && bloqueos[t] > ahora;
+          return acc + (bloq ? 0 : Math.max(0, Number(cant || 0)));
+        }, 0);
+        const estaAgotado = stockDisponibleTotal <= 0;
+
+        const tallasTexto = entradasTallas
           .map(([t, cant]) => {
             const bloq = bloqueos[t] && bloqueos[t] > ahora;
             if (bloq) tieneRevision12h = true;
@@ -3414,22 +3446,22 @@
           })
           .join(" · ");
 
-        const enPromo = tienePromoValida(prod);
+        const enPromo = !estaAgotado && tienePromoValida(prod);
         const precioOrig = Number(prod.precioOriginal ?? prod.precio ?? 0);
         const precioCobro = obtenerPrecioCobro(prod);
         const pct = enPromo ? obtenerPorcentajeDescuento(precioOrig, precioCobro) : 0;
 
         const precioHtml = enPromo
           ? `<div class="prod-price-promo"><span class="prod-price-old">$${precioOrig.toFixed(0)}</span>$${precioCobro.toFixed(2)} MXN</div>`
-          : `<div class="prod-price">$${precioOrig.toFixed(2)} MXN</div>`;
+          : `<div class="prod-price" style="${estaAgotado ? "color: var(--muted);" : ""}">$${precioOrig.toFixed(2)} MXN</div>`;
 
         const fallbackImg = "https://placehold.co/400x300/0f172a/38bdf8?text=ArenCross";
         const card = document.createElement("div");
-        card.className = `prod-card ${enFichaCount > 0 ? "seleccionado" : ""} ${enPromo ? "con-promo" : ""}`;
+        card.className = `prod-card ${enFichaCount > 0 ? "seleccionado" : ""} ${enPromo ? "con-promo" : ""} ${estaAgotado ? "agotado" : ""}`;
         card.innerHTML = `
-          ${enPromo ? `<span class="badge-promo">$ PROMO -${pct}%</span>` : ""}
+          ${estaAgotado ? `<span class="badge-agotado">AGOTADO</span>` : (enPromo ? `<span class="badge-promo">$ PROMO -${pct}%</span>` : "")}
           ${enFichaCount > 0 ? `<span class="badge-en-ficha">✓ ${enFichaCount} en ficha</span>` : ""}
-          <img class="prod-img" src="${prod.imagen || fallbackImg}" onerror="this.onerror=null;this.src='${fallbackImg}';" alt="${prod.nombre}" />
+          <img class="prod-img ${estaAgotado ? "agotado-img" : ""}" src="${prod.imagen || fallbackImg}" onerror="this.onerror=null;this.src='${fallbackImg}';" alt="${prod.nombre}" />
           <div>
             <div class="prod-title">${prod.nombre}</div>
             <div class="prod-meta">${prod.categoria || "Tienda"}</div>
@@ -3438,9 +3470,13 @@
           </div>
           <div>
             ${precioHtml}
-            <button type="button" class="btn ${enFichaCount > 0 ? "btn-verde" : ""}" style="width: 100%; margin-top: 0.4rem;" onclick="abrirVisor('${prod.id}')">
-              ${enFichaCount > 0 ? "+ Agregar otra" : "Seleccionar"}
-            </button>
+            ${
+              estaAgotado
+                ? `<button type="button" class="btn btn-gris" style="width: 100%; margin-top: 0.4rem;" disabled>Agotado</button>`
+                : `<button type="button" class="btn ${enFichaCount > 0 ? "btn-verde" : ""}" style="width: 100%; margin-top: 0.4rem;" onclick="abrirVisor('${prod.id}')">
+                    ${enFichaCount > 0 ? "+ Agregar otra" : "Seleccionar"}
+                   </button>`
+            }
           </div>
         `;
         grid.appendChild(card);
