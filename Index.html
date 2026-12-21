@@ -1651,7 +1651,6 @@
       return limpia;
     }
 
-    // Helper: saber si un producto tiene promoción activa y válida
     function tienePromoValida(prod) {
       if (!prod) return false;
       const orig = Number(prod.precioOriginal ?? prod.precio ?? 0);
@@ -2179,7 +2178,7 @@
       if (!fija || !inp) return;
 
       const escrita = inp.value.trim().toLowerCase();
-      const esperada = fija.clave.toLowerCase();
+      const esperada = String(fija.clave || "").trim().toLowerCase();
 
       if (!escrita || escrita !== esperada) {
         err.textContent = "Contraseña incorrecta";
@@ -2245,7 +2244,7 @@
         err.textContent = "Escribe un nombre válido.";
         return;
       }
-      if (clave !== fija.clave.toLowerCase()) {
+      if (clave !== String(fija.clave || "").trim().toLowerCase()) {
         err.textContent = "Contraseña incorrecta para cambiar el nombre.";
         return;
       }
@@ -2893,7 +2892,6 @@
       if (!totalEl || !comPrevEl) return;
 
       const subtotalPrendas = state.cuenta.reduce((acc, i) => acc + Number(i.precio) * Number(i.cantidad), 0);
-      // El 10% siempre se calcula sobre el precio ORIGINAL de la prenda
       const subtotalOriginalComision = state.cuenta.reduce(
         (acc, i) => acc + Number(i.precioOriginal ?? i.precio) * Number(i.cantidad),
         0
@@ -3052,7 +3050,6 @@
           const precioUnitarioOriginal = Number(item.precioOriginal ?? item.precio);
           const subtotalItem = Number((precioUnitarioCobro * cant).toFixed(2));
           const subtotalOriginalItem = Number((precioUnitarioOriginal * cant).toFixed(2));
-          // El 10% siempre se calcula sobre el precio original (el descuento corre por cuenta del admin)
           const comisionItem = Number((subtotalOriginalItem * 0.1).toFixed(2));
 
           subtotalPrendas += subtotalItem;
