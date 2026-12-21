@@ -1714,7 +1714,7 @@
           } else if (k in mapaUnidades) {
             tallasObj[k] = mapaUnidades[k];
           } else {
-            tallasObj[k] = Number(d.stock ?? 0);
+            tallasObj[k] = Number(d.stock) > 0 ? Number(d.stock) : 1;
           }
         });
       } else if (typeof d.stock === "number") {
