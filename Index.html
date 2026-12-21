@@ -1679,14 +1679,22 @@
       );
 
       const mapaUnidades = {};
-      const fuentesUnidades = [d.unitsBySize, d.tallas];
+      const fuentesUnidades = [
+        d.unitsBySize,
+        d.tallas,
+        d.stockBySize,
+        d.quantities,
+        d.cantidades,
+        d.sizesStock
+      ];
+
       fuentesUnidades.forEach((fuente) => {
         if (fuente && typeof fuente === "object" && !Array.isArray(fuente)) {
           Object.entries(fuente).forEach(([t, cant]) => {
             const k = normalizarClaveTalla(t);
             if (!k) return;
             const n = Math.max(0, Number(cant || 0));
-            if (!(k in mapaUnidades) || n > 0) {
+            if (!(k in mapaUnidades) || n > mapaUnidades[k]) {
               mapaUnidades[k] = n;
             }
           });
@@ -1706,13 +1714,13 @@
           } else if (k in mapaUnidades) {
             tallasObj[k] = mapaUnidades[k];
           } else {
-            tallasObj[k] = 1;
+            tallasObj[k] = Number(d.stock ?? 0);
           }
         });
       } else if (typeof d.stock === "number") {
         tallasObj = { UNI: productoAgotado ? 0 : Math.max(0, Number(d.stock)) };
       } else {
-        tallasObj = { UNI: productoAgotado ? 0 : 1 };
+        tallasObj = { UNI: 0 };
       }
 
       const imgPrincipal =
