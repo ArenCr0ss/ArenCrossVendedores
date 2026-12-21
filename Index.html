@@ -1102,7 +1102,7 @@
               <strong>2. Comisión del 10%:</strong> Recibes el 10% sobre tus ventas confirmadas. En ventas a parcialidades, tu 10% se libera progresivamente conforme se confirman y liquidan los abonos.
             </li>
             <li>
-              <strong>3. Vendedoras Locales (1–9) y Nacionales (10–15):</strong> En vendedoras Locales (1–9) el 10% entra directo al confirmar la venta para acumular su barra de $100; en Nacionales (10–15) se valida con botón <strong>✓ OK</strong> (7 toques + contraseña <strong>2015</strong>) para liberar el 10% de comisión.
+              <strong>3. Vendedoras Locales (1–9) y Nacionales (10–15):</strong> En vendedoras Locales (1–9) el 10% entra directo al confirmar la venta para acumular su barra de $100; en Nacionales (10–15) se valida con el botón <strong>✓ OK</strong> (7 toques + clave de confirmación autorizada) para liberar el 10% de comisión.
             </li>
             <li>
               <strong>4. Retiro SPEI (mínimo $100 MXN, monto a elegir sin límite):</strong> Al acumular $100.00 MXN o más de tu 10% disponible, puedes elegir exactamente qué monto retirar (desde $100.00 MXN hasta el total de tu saldo disponible) ingresando nombre completo del titular, cuenta SPEI o tarjeta de débito y número de teléfono. Se envía el aviso a WhatsApp (+1 575 654 8307), se guarda el registro en tu historial y se descuenta el monto retirado de tu saldo disponible.
@@ -2399,7 +2399,7 @@
 
       document.getElementById("perfilTitulo").textContent = `${user.nombreVisible} (${user.codigo})`;
       document.getElementById("perfilZonaBadge").textContent =
-        user.tipo === "LOCAL" ? "Local (1–9) · 10% directo al confirmar" : "Nacional (10–15) · Confirmación OK (2015)";
+        user.tipo === "LOCAL" ? "Local (1–9) · 10% directo al confirmar" : "Nacional (10–15) · Confirmación OK";
 
       const msgWaSoporte = encodeURIComponent(
         `Hola Admin, soy ${user.nombreVisible} (${user.codigo} - ${user.tipo}) de ArenCross-shopstore y necesito apoyo.`
